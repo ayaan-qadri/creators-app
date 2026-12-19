@@ -21,6 +21,9 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
   const remove = (name: string, idx: number) => onChange(weeklyHours.map((d) => { if (d.day !== name) return d; const slots = d.slots.filter((_, i) => i !== idx); return { ...d, slots, enabled: slots.length > 0 }; }));
   const add = (name: string) => {
     if (end <= start) return toast.error('End time must be after start time.');
+    const day = weeklyHours.find((d) => d.day === name);
+    const overlaps = day?.slots.some((s) => start < s.end && end > s.start);
+    if (overlaps) return toast.error('This slot overlaps with an existing time range.');
     onChange(weeklyHours.map((d) => (d.day === name ? { ...d, enabled: true, slots: [...d.slots, { start, end }].sort((a, b) => a.start.localeCompare(b.start)) } : d)));
     setAddingDay(null);
   };
@@ -31,23 +34,23 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
   };
 
   return (
-    <Card className="gap-0 p-6 shadow-none">
-      <h2 className="text-[16px] font-semibold">Weekly hours</h2>
-      <p className="mt-1 text-[12.5px] text-muted-foreground">Set when you're free. Fans and brands book from these hours — you approve every request. Brand calls follow your AI agent's hours while it's on.</p>
-      <div className="mt-5 divide-y">
+    <Card className="gap-0 p-4 shadow-none sm:p-5">
+      <h2 className="text-[15.5px] font-semibold">Weekly hours</h2>
+      <p className="mt-0.5 text-[12px] text-muted-foreground">Set when you're free. Fans and brands book from these hours — you approve every request.</p>
+      <div className="mt-3 divide-y">
         {weeklyHours.map((d) => (
-          <div key={d.day} className="flex flex-wrap items-start justify-between gap-3 py-3.5">
-            <div className="flex flex-1 flex-wrap items-center gap-3">
+          <div key={d.day} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div className="flex min-h-8 flex-1 flex-wrap items-center gap-3">
               <label className="flex w-32 cursor-pointer items-center gap-2.5"><Checkbox checked={d.enabled} onCheckedChange={() => toggle(d.day)} /><span className="text-[13px] font-medium">{d.day}</span></label>
-              {!d.enabled ? <span className="text-[12.5px] text-muted-foreground/70">Unavailable</span> : (
+              {!d.enabled ? <span className="text-[12.5px] text-muted-foreground">Unavailable</span> : (
                 <div className="flex flex-wrap items-center gap-2">
                   {d.slots.map((s, i) => (
                     <span key={i} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium">
                       {formatTime12h(s.start)} – {formatTime12h(s.end)}
-                      <button type="button" onClick={() => remove(d.day, i)} className="text-muted-foreground hover:text-destructive"><X className="h-3 w-3" /></button>
+                      <button type="button" aria-label={`Remove ${d.day} ${formatTime12h(s.start)} to ${formatTime12h(s.end)}`} onClick={() => remove(d.day, i)} className="text-muted-foreground hover:text-destructive"><X className="h-3 w-3" /></button>
                     </span>
                   ))}
-                  <Button type="button" variant="outline" size="icon-sm" className="rounded-full" onClick={() => { setAddingDay(addingDay === d.day ? null : d.day); setStart('17:00'); setEnd('19:00'); }}><Plus className="h-3.5 w-3.5" /></Button>
+                  <Button type="button" variant="outline" size="icon-sm" aria-label={`Add time slot for ${d.day}`} className="rounded-full" onClick={() => { setAddingDay(addingDay === d.day ? null : d.day); setStart('17:00'); setEnd('19:00'); }}><Plus className="h-3.5 w-3.5" /></Button>
                 </div>
               )}
             </div>
@@ -87,7 +90,7 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
           </div>
         ))}
       </div>
-      <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-muted/60 p-3.5 text-[11.5px] text-muted-foreground">
+      <div className="mt-3 flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-[11.5px] text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
         <span>Changes to your hours only apply to new bookings — calls already booked won't change. Every request needs your approval, and unanswered requests expire after 48h or 2h before the call.</span>
       </div>

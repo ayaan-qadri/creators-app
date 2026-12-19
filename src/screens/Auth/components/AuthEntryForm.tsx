@@ -20,7 +20,7 @@ interface AuthEntryFormProps {
 
 export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult, onPhoneOtpSent, onOAuthDone }: AuthEntryFormProps) {
   const setSession = useAuthStore((s) => s.setSession);
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({ defaultValues: { value: defaultValue } });
+  const { register, handleSubmit, setValue, clearErrors, watch, formState: { errors } } = useForm({ defaultValues: { value: defaultValue } });
   const value = watch('value');
 
   const continueMut = useMutation({
@@ -55,7 +55,7 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="auth-entry-input" className="text-xs">{mode === 'email' ? 'Email' : 'Mobile Number'}</Label>
-          <Button type="button" variant="link" size="xs" className="h-auto px-0 text-xs text-muted-foreground" onClick={() => { onModeChange(mode === 'email' ? 'phone' : 'email'); setValue('value', ''); continueMut.reset(); }}>
+          <Button type="button" variant="link" size="xs" className="h-auto px-0 text-xs text-muted-foreground" onClick={() => { onModeChange(mode === 'email' ? 'phone' : 'email'); setValue('value', ''); clearErrors(); continueMut.reset(); oauthMut.reset(); }}>
             {mode === 'email' ? 'Use Mobile Number' : 'Use Email'}
           </Button>
         </div>

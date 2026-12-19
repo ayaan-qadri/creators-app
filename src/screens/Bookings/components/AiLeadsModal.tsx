@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import type { AiLead } from '@/types';
 import { formatInr } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
@@ -9,8 +9,8 @@ export function AiLeadsModal({ leads, onClose }: { leads: AiLead[]; onClose: () 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4" />AI Agent Brand Conversations</DialogTitle>
-          <DialogDescription>Your AI agent pre-qualified these brand inquiries using your rate card.</DialogDescription>
+          <DialogTitle className="flex items-center gap-2"><Briefcase className="h-4 w-4 text-muted-foreground" />Brand Conversations</DialogTitle>
+          <DialogDescription>Inbound brand inquiries pre-qualified using your rate card.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 pt-1">
           {leads.map((l) => (

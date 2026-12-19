@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { ArrowLeft, Calendar, Phone, Sparkles, Video } from 'lucide-react';
+import { ArrowLeft, Calendar, Phone, Video } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { AuthStep } from './auth.utils';
 import { AuthEntryForm } from './components/AuthEntryForm';
@@ -39,47 +37,55 @@ export function AuthScreen() {
   const openEntry = (prefill = '') => { if (prefill) { setMode('email'); setIdentifier(prefill); } setStep('entry'); setOpen(true); };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-foreground">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">C</div>
           <span className="text-[16px] font-semibold tracking-tight">Creators.app</span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" onClick={() => openEntry('aanya@creators.app')}>Sign In</Button>
-          <Button onClick={() => openEntry()}>Get Started</Button>
+          {user?.profileCompleted ? (
+            <Button onClick={() => navigate({ to: '/bookings' })}>Go to Dashboard</Button>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => openEntry('aanya@creators.app')}>Sign In</Button>
+              <Button onClick={() => openEntry()}>Get Started</Button>
+            </>
+          )}
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 pb-20 pt-16 text-center">
-        <Badge variant="outline" className="mb-5 gap-1.5 rounded-full bg-background px-3.5 py-1 text-xs font-medium text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5 text-foreground" /> Built for independent creators, mentors & founders
-        </Badge>
-        <h1 className="mx-auto max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">Your creator page, 1:1 bookings & brand deals in one place</h1>
-        <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground">Launch your link-in-bio booking page in seconds. Set your weekly hours, approve paid fan & brand calls, and let your AI agent negotiate inbound partnerships.</p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button size="lg" className="h-11 px-6 text-sm font-semibold" onClick={() => openEntry()}>Claim your Creators.app page</Button>
-          <Button size="lg" variant="outline" className="h-11 px-5 text-sm font-semibold" disabled={demoMut.isPending} onClick={() => demoMut.mutate()}>{demoMut.isPending ? 'Signing in…' : 'Try Demo Dashboard →'}</Button>
+      <main className="mx-auto max-w-4xl px-6 pb-8 pt-8 text-center sm:pt-11">
+        <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          Built for independent creators, mentors & founders
+        </p>
+        <h1 className="mx-auto max-w-2xl text-balance text-4xl font-bold tracking-tight sm:text-5xl">Your creator page, 1:1 bookings & brand deals in one place</h1>
+        <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">Launch your link-in-bio booking page in seconds. Set your weekly hours, approve paid fan & brand calls, and let your AI agent negotiate inbound partnerships.</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Button size="lg" className="h-10 px-6 text-sm font-semibold" onClick={() => openEntry()}>Claim your Creators.app page</Button>
+          <Button size="lg" variant="outline" className="h-10 px-5 text-sm font-semibold" disabled={demoMut.isPending} onClick={() => demoMut.mutate()}>{demoMut.isPending ? 'Signing in…' : 'Try Demo Dashboard →'}</Button>
         </div>
-        <Card className="mx-auto mt-14 max-w-3xl p-6 text-left">
-          <div className="grid gap-4 sm:grid-cols-3">
+        <div className="mx-auto mt-9 max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/30 text-left">
+          <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {[
               { label: '1:1 Video Calls', value: '₹1,500', sub: '30 min · You approve every request', Icon: Video },
               { label: '1:1 Voice Calls', value: '₹800', sub: '15 min · Instant calendar sync', Icon: Phone },
               { label: 'Smart Availability', value: 'Mon–Sat', sub: 'Buffers, notice & blocked days', Icon: Calendar },
             ].map(({ label, value, sub, Icon }) => (
-              <div key={label} className="rounded-xl border border-border/60 bg-muted/40 p-4">
-                <Icon className="mb-3 h-4 w-4" /><div className="text-xs font-medium text-muted-foreground">{label}</div>
-                <div className="mt-1 text-xl font-bold">{value}</div><div className="mt-1 text-[11px] text-muted-foreground">{sub}</div>
+              <div key={label} className="p-4">
+                <Icon className="mb-2 h-4 w-4 text-muted-foreground" />
+                <div className="text-xs font-medium text-muted-foreground">{label}</div>
+                <div className="mt-0.5 text-xl font-bold tracking-tight">{value}</div>
+                <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-center text-xs text-muted-foreground">Demo account: <span className="font-medium text-foreground">aanya@creators.app</span> / <span className="font-medium text-foreground">Password123!</span></p>
-        </Card>
+          <p className="border-t border-border bg-background px-4 py-2.5 text-center text-xs text-muted-foreground">Demo account: <span className="font-medium text-foreground">aanya@creators.app</span> / <span className="font-medium text-foreground">Password123!</span></p>
+        </div>
       </main>
 
       <Dialog open={open} onOpenChange={(o) => (!onboarding || o) && setOpen(o)}>
-        <DialogContent className={step === 'website' ? 'max-w-3xl border-0 bg-transparent p-0 shadow-none sm:max-w-3xl' : 'p-7 sm:max-w-105'} showCloseButton={step === 'entry'}>
+        <DialogContent className={step === 'website' ? 'max-w-3xl border-0 bg-transparent p-0 shadow-none sm:max-w-3xl' : 'p-7 sm:max-w-105'} showCloseButton={step !== 'profile' && step !== 'website'}>
           <DialogTitle className="sr-only">Creators.app Authentication</DialogTitle>
           {step === 'website' ? (
             <WebsiteCustomizeCard onBack={() => setStep('profile')} onPublished={() => navigate({ to: '/bookings' })} />

@@ -15,20 +15,47 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-105">
         <SheetHeader className="border-b px-6 py-4"><SheetTitle>{booking.status === 'pending' ? 'Call request details' : 'Booking details'}</SheetTitle></SheetHeader>
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-          <div className="flex items-center gap-3.5">
-            <Avatar className="size-12"><AvatarFallback className="text-sm font-semibold">{getInitials(booking.clientName)}</AvatarFallback></Avatar>
-            <div><h4 className="text-base font-semibold">{booking.clientName}</h4><p className="text-xs text-muted-foreground">{booking.clientHandle} · {booking.clientType === 'brand' ? 'Brand inquiry' : 'Fan booking'}</p></div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5">
+              <Avatar className="size-12"><AvatarFallback className="text-sm font-semibold">{getInitials(booking.clientName)}</AvatarFallback></Avatar>
+              <div><h4 className="text-base font-semibold">{booking.clientName}</h4><p className="text-xs text-muted-foreground">{booking.clientHandle} · {booking.clientType === 'brand' ? 'Brand inquiry' : 'Fan booking'}</p></div>
+            </div>
+            <Badge
+              variant="secondary"
+              className={
+                booking.status === 'completed'
+                  ? 'bg-emerald-50 text-emerald-700 capitalize'
+                  : booking.status === 'pending'
+                    ? 'bg-amber-50 text-amber-700 capitalize'
+                    : 'capitalize'
+              }
+            >
+              {booking.status}
+            </Badge>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            {[['Session', `${booking.callType === 'video' ? 'Video' : 'Voice'} · ${booking.durationMin}m`], ['Payout', formatInr(booking.priceInr)]].map(([k, v]) => (
-              <div key={k} className="rounded-xl border bg-muted/40 p-3"><div className="text-[11px] text-muted-foreground">{k}</div><div className="mt-1 text-sm font-semibold">{v}</div></div>
+          <dl className="divide-y divide-border border-y border-border text-sm">
+            {[
+              ['Session', `${booking.callType === 'video' ? 'Video' : 'Voice'} · ${booking.durationMin} min`],
+              ['Payout', formatInr(booking.priceInr)],
+              ['Scheduled', formatDateRange(booking.scheduledStart, booking.scheduledEnd)],
+            ].map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="shrink-0 text-xs font-medium text-muted-foreground">{k}</dt>
+                <dd className="text-right font-medium text-foreground">{v}</dd>
+              </div>
             ))}
-          </div>
-          <div className="rounded-xl border p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Scheduled time</div>
-            <p className="mt-1 text-sm font-medium">{formatDateRange(booking.scheduledStart, booking.scheduledEnd)}</p>
-            {booking.repeatCount > 0 && <Badge variant="secondary" className="mt-2 gap-1 font-medium"><Check className="h-3 w-3" /> Repeat caller ({booking.repeatCount} prior)</Badge>}
-          </div>
+          </dl>
+          {booking.repeatCount > 0 && <Badge variant="secondary" className="gap-1 font-medium"><Check className="h-3 w-3" /> Repeat caller ({booking.repeatCount} prior)</Badge>}
+          {(booking.declineReason || booking.declineMessage || booking.refunded) && (
+            <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold uppercase tracking-wide text-amber-900">Outcome</span>
+                {booking.refunded && <Badge variant="secondary" className="bg-amber-100 text-amber-800">Refunded {formatInr(booking.refundAmount)}</Badge>}
+              </div>
+              {booking.declineReason && <p><span className="font-medium">Reason:</span> {booking.declineReason}</p>}
+              {booking.declineMessage && <p className="text-amber-900/90">“{booking.declineMessage}”</p>}
+            </div>
+          )}
           {booking.note && <div><div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Note from {booking.clientName.split(' ')[0]}</div><p className="rounded-xl bg-muted/50 p-3.5 text-sm leading-relaxed">“{booking.note}”</p></div>}
           {booking.conflictCount > 0 && (
             <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">

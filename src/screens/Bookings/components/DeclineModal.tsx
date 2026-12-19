@@ -16,7 +16,7 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: { booking: B
   const reason = watch('reason'), firstName = booking.clientName.split(' ')[0];
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-110">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Decline {firstName}'s request?</DialogTitle>
           <DialogDescription>Let them know why so they can optionally pick another slot.</DialogDescription>
@@ -24,9 +24,9 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: { booking: B
         <form onSubmit={handleSubmit(onConfirm)} className="space-y-4 pt-1">
           <div>
             <Label className="mb-2 block text-xs">Reason</Label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {DECLINE_REASONS.map((r) => (
-                <Button key={r} type="button" size="sm" variant={reason === r ? 'default' : 'secondary'} onClick={() => setValue('reason', r)} className="rounded-full text-xs">{r}</Button>
+                <Button key={r} type="button" size="sm" variant={reason === r ? 'default' : 'secondary'} onClick={() => setValue('reason', r)} className="whitespace-nowrap rounded-full text-xs">{r}</Button>
               ))}
             </div>
           </div>
@@ -35,14 +35,14 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: { booking: B
             <Textarea rows={3} {...register('message')} placeholder="Sorry I can't make this time — feel free to pick another slot next week!" />
           </div>
           <Controller control={control} name="refund" render={({ field }) => (
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border bg-muted/40 px-3 py-2.5 text-xs font-medium">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg bg-muted/60 px-3 py-2.5 text-xs font-medium">
               <Checkbox checked={field.value} onCheckedChange={(c) => field.onChange(Boolean(c))} />
               Refund {formatInr(booking.priceInr)} automatically to {firstName}
             </label>
           )} />
           <div className="flex justify-end gap-2.5 pt-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={busy} className="bg-[#ef4444] text-white hover:bg-[#dc2626]">{busy ? 'Declining…' : 'Decline request'}</Button>
+            <Button type="submit" disabled={busy} className="bg-destructive text-white hover:bg-destructive/90">{busy ? 'Declining…' : 'Decline request'}</Button>
           </div>
         </form>
       </DialogContent>

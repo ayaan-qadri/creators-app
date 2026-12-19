@@ -51,7 +51,7 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
       <div>
         <div className="relative">
           <Input type={show ? 'text' : 'password'} autoFocus className="h-10 pr-10" placeholder={isLogin ? 'Enter your password' : 'Create a strong password'} {...register('password')} />
-          <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>

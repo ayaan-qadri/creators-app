@@ -1,5 +1,6 @@
-import { Outlet, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
+import { Link, Outlet, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { useAuthStore } from '@/store/useAuthStore';
+import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { AppShell } from '@/components/AppShell';
 import { AuthScreen } from '@/screens/Auth/AuthScreen';
@@ -46,5 +47,21 @@ const routeTree = rootRoute.addChildren([
   ]),
 ]);
 
-export const router = createRouter({ routeTree });
+function NotFoundScreen() {
+  const user = useAuthStore((s) => s.user);
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#fafafa] px-6 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-lg font-bold text-foreground">404</div>
+      <h1 className="mt-4 text-2xl font-bold tracking-tight">Page not found</h1>
+      <p className="mt-2 max-w-sm text-sm text-muted-foreground">The link you opened doesn't exist or may have moved.</p>
+      <Button asChild className="mt-6">
+        <Link to={user?.profileCompleted ? '/bookings' : '/auth'}>
+          {user?.profileCompleted ? 'Back to Bookings' : 'Go to Creators.app'}
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
+export const router = createRouter({ routeTree, defaultNotFoundComponent: NotFoundScreen });
 declare module '@tanstack/react-router' { interface Register { router: typeof router } }
