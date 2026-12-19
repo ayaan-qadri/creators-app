@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { Bell, Briefcase, Calendar, CalendarCheck, ChevronRight, Clock, Copy, MoreHorizontal, Phone, Video, X } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Calendar, CalendarCheck, ChevronRight, Clock, Copy, MoreHorizontal, Phone, Video, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatCountdown, formatDateRange, formatInr, formatTimeWindow, getDayBadge, getHoursUntil, getInitials } from '@/lib/format';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useCallAlertStore } from '@/store/useCallAlertStore';
 import type { Booking, BookingsData } from '@/types';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -50,7 +51,7 @@ export function BookingsScreen() {
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const [cancelAllOpen, setCancelAllOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  const [previewMode, setPreviewMode] = useState<CallPreviewMode>('normal');
+  const { previewMode, setPreviewMode } = useCallAlertStore();
   const [callRoom, setCallRoom] = useState<ActiveCallRoom | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({ queryKey: ['bookings'], queryFn: () => apiFetch<BookingsData>('/api/bookings') });
@@ -71,9 +72,21 @@ export function BookingsScreen() {
     onSuccess: (r) => update(r, r.autoRefundedCount ? `Accepted ${r.accepted} · ${r.autoRefundedNames.join(', ')} refunded automatically` : `Accepted call request from ${r.accepted}`),
     onError: (e) => toast.error(e.message),
   });
+  const restoreMut = useMutation({
+    mutationFn: (id: string) => apiFetch<BookingsData & { restored: string }>(`/api/bookings/${id}/restore`, { method: 'POST' }),
+    onSuccess: (r) => { qc.setQueryData(['bookings'], r); toast.success(`Restored ${r.restored}'s request`); },
+    onError: (e) => toast.error(e.message),
+  });
   const declineMut = useMutation({
     mutationFn: ({ id, values }: { id: string; values: DeclineFormValues }) => apiFetch<BookingsData & { declined: string; refunded: boolean; refundAmount: number }>(`/api/bookings/${id}/decline`, { method: 'POST', body: JSON.stringify(values) }),
-    onSuccess: (r) => update(r, r.refunded ? `Declined ${r.declined} · ${formatInr(r.refundAmount)} refunded` : `Declined request from ${r.declined}`),
+    onSuccess: (r, vars) => {
+      qc.setQueryData(['bookings'], r);
+      setSelected(null);
+      setDeclineTarget(null);
+      toast.success(`Request declined · ${r.declined} is refunded ${formatInr(r.refundAmount)}`, {
+        action: { label: 'Undo', onClick: () => restoreMut.mutate(vars.id) },
+      });
+    },
     onError: (e) => toast.error(e.message),
   });
   const cancelMut = useMutation({
@@ -119,14 +132,86 @@ export function BookingsScreen() {
 
   if (!introDismissed && !data.pending.length && !data.upcoming.length && !data.past.length) {
     return (
-      <div className="mx-auto max-w-205 px-5 py-12 sm:px-8 sm:py-14">
-        <div className="rounded-2xl bg-primary p-8 text-primary-foreground sm:p-10">
-          <Badge className="gap-1.5 bg-white/15 text-primary-foreground"><CalendarCheck className="h-3.5 w-3.5" />1:1 Bookings</Badge>
-          <h1 className="mt-5 text-3xl font-bold tracking-tight">Get paid for your time with 1:1 calls</h1>
-          <p className="mt-3 max-w-lg text-sm text-primary-foreground/80">Set your weekly availability and call rates. Fans and brands request a slot — you approve every request before it lands on your calendar.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button onClick={() => navigate({ to: '/availability' })} className="bg-background text-foreground hover:bg-background/90">Get started</Button>
-            <Button variant="outline" onClick={() => setIntroDismissed(true)} className="border-white/25 bg-transparent text-primary-foreground hover:bg-white/10">Go to Bookings</Button>
+      <div className="mx-auto max-w-265 px-5 py-5 lg:px-10 lg:py-6">
+        <div className="mb-5">
+          <h1 className="text-2xl font-bold tracking-tight">Bookings</h1>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">Get booked for 1:1 calls by fans and brands.</p>
+        </div>
+
+        <div className="relative overflow-hidden rounded-2xl bg-primary p-7 text-primary-foreground sm:p-10">
+          <div className="pointer-events-none absolute -right-16 top-1/2 hidden h-72 w-72 -translate-y-1/2 rounded-full border border-white/10 md:block" />
+          <div className="pointer-events-none absolute -right-4 top-1/2 hidden h-52 w-52 -translate-y-1/2 rounded-full border border-white/10 md:block" />
+
+          <div className="relative grid items-center gap-8 md:grid-cols-[1.2fr_0.8fr]">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/65">Bookings · 1:1 Calls</div>
+              <h2 className="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                Get paid for your time, and let brands come to you
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
+                Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices — and approve every request.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button onClick={() => navigate({ to: '/availability' })} className="h-10 gap-1.5 bg-background px-5 font-semibold text-foreground hover:bg-background/90">
+                  Set up bookings <ArrowUpRight className="h-4 w-4" />
+                </Button>
+                <Button variant="outline" onClick={() => setIntroDismissed(true)} className="h-10 border-white/25 bg-transparent px-4 text-primary-foreground hover:bg-white/10">
+                  Go to Bookings
+                </Button>
+              </div>
+              <p className="mt-3 text-xs text-white/60">Takes about 3 minutes. Nothing goes live until you share your link.</p>
+            </div>
+
+            <div className="hidden md:flex md:flex-col md:items-end md:gap-3">
+              <div className="w-72 -rotate-2 rounded-2xl bg-background p-4 text-foreground shadow-lg ring-1 ring-black/10">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-semibold">Priya Sharma</div>
+                    <div className="text-[11.5px] text-muted-foreground">Video · 30 min · Thu 4:00 PM</div>
+                  </div>
+                  <div className="text-sm font-bold">₹1,500</div>
+                </div>
+                <div className="mt-3.5 grid grid-cols-2 gap-2">
+                  <div className="rounded-lg border border-border py-1.5 text-center text-xs font-medium text-foreground">Decline</div>
+                  <div className="rounded-lg bg-primary py-1.5 text-center text-xs font-semibold text-primary-foreground">Accept</div>
+                </div>
+              </div>
+              <div className="mr-3 inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1.5 text-[11.5px] font-medium text-foreground shadow-md">
+                <Briefcase className="h-3 w-3 text-muted-foreground" />
+                Nike wants a collab call
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-7">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              Get started · 2 steps · 2 is optional
+            </span>
+            <span className="text-xs font-medium text-muted-foreground">0 of 2 done</span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Card className="gap-0 p-5 shadow-none">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">1</span>
+              <h3 className="mt-3 text-sm font-semibold">Set your hours &amp; prices</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Pick when people can book you and what each call costs — all on one page.
+              </p>
+              <Button size="sm" onClick={() => navigate({ to: '/availability' })} className="mt-4 w-fit gap-1.5">
+                <CalendarCheck className="h-3.5 w-3.5" />Set hours &amp; prices
+              </Button>
+            </Card>
+            <Card className="gap-0 p-5 shadow-none">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">2</span>
+              <div className="mt-3 flex items-center gap-2">
+                <h3 className="text-sm font-semibold">Let AI take brand calls</h3>
+                <Badge variant="secondary" className="text-[10.5px] font-medium">Optional</Badge>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.
+              </p>
+            </Card>
           </div>
         </div>
       </div>
@@ -185,21 +270,6 @@ export function BookingsScreen() {
 
   return (
     <div className="mx-auto max-w-265 px-5 py-5 lg:px-10 lg:py-6">
-      {next && previewMode !== 'normal' && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary px-4 py-2.5 text-primary-foreground">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15"><Bell className="h-4 w-4" /></span>
-            <div>
-              <p className="text-sm font-semibold">{previewMode === 'live' ? `Your call with ${next.clientName} has started` : `Upcoming call with ${next.clientName} in 10 minutes`}</p>
-              <p className="text-xs text-primary-foreground/80">{next.callType === 'video' ? 'Video' : 'Voice'} · {next.durationMin} min · {next.clientHandle}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button size="sm" onClick={() => joinMut.mutate(next.id)} className="bg-background text-foreground hover:bg-background/90">Join now</Button>
-            <Button size="icon-sm" variant="ghost" aria-label="Dismiss banner" onClick={() => setPreviewMode('normal')} className="text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground"><X className="h-4 w-4" /></Button>
-          </div>
-        </div>
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -305,8 +375,30 @@ export function BookingsScreen() {
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
-                            {idx === 0 && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex"><Clock className="h-3 w-3" />{formatCountdown(b.scheduledStart)}</span>}
-                            <Button variant="outline" size="sm" onClick={() => setSelected(b)}>Details</Button>
+                            {idx === 0 && previewMode === 'live' ? (
+                              <>
+                                <Badge className="gap-1.5 bg-red-50 text-[11px] font-semibold text-red-700 hover:bg-red-50">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-red-600" />Live
+                                </Badge>
+                                <Button size="sm" onClick={() => joinMut.mutate(b.id)} className="gap-1.5 bg-destructive text-white hover:bg-destructive/90">
+                                  <Video className="h-3.5 w-3.5" />Join now
+                                </Button>
+                              </>
+                            ) : idx === 0 && previewMode === 'soon' ? (
+                              <>
+                                <Badge className="gap-1.5 bg-emerald-50 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />Starts in 8 min
+                                </Badge>
+                                <Button size="sm" onClick={() => joinMut.mutate(b.id)} className="gap-1.5">
+                                  <Video className="h-3.5 w-3.5" />Join
+                                </Button>
+                              </>
+                            ) : (
+                              <>
+                                {idx === 0 && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex"><Clock className="h-3 w-3" />{formatCountdown(b.scheduledStart)}</span>}
+                                <Button variant="outline" size="sm" onClick={() => setSelected(b)}>Details</Button>
+                              </>
+                            )}
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="More actions"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-48">

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Upload, ZoomIn, ZoomOut } from 'lucide-react';
+import { AlertTriangle, Upload, ZoomIn, ZoomOut } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Slider } from '@/components/ui/slider';
 
 export function CropPhotoModal({ imageSrc, onClose }: { imageSrc: string; onClose: () => void }) {
@@ -26,6 +26,29 @@ export function CropPhotoModal({ imageSrc, onClose }: { imageSrc: string; onClos
     onSuccess: (r) => { setUser(r.user); toast.success('Profile photo updated!'); onClose(); },
   });
 
+  if (uploadMut.isError) {
+    return (
+      <Dialog open onOpenChange={(o) => !o && onClose()}>
+        <DialogContent className="gap-4 p-5 sm:max-w-sm" showCloseButton={false}>
+          <DialogHeader className="items-center text-center">
+            <DialogTitle>Upload failed</DialogTitle>
+            <DialogDescription className="text-xs">Check your connection and try again.</DialogDescription>
+          </DialogHeader>
+          <div className="flex h-52 w-full flex-col items-center justify-center rounded-xl bg-muted text-muted-foreground">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-background shadow-xs">
+              <AlertTriangle className="h-5 w-5 text-foreground" />
+            </span>
+            <span className="mt-2.5 text-xs font-medium text-foreground">Upload failed</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="outline" onClick={onClose}>Cancel</Button>
+            <Button onClick={() => uploadMut.mutate()}>Try Again</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
@@ -38,7 +61,6 @@ export function CropPhotoModal({ imageSrc, onClose }: { imageSrc: string; onClos
           <Slider min={1} max={2.2} step={0.05} value={[zoom]} onValueChange={([v]) => setZoom(v)} className="flex-1" />
           <ZoomIn className="h-4 w-4 text-muted-foreground" />
         </div>
-        {uploadMut.error && <p className="text-center text-xs text-destructive">{uploadMut.error.message}</p>}
         <div className="mt-4 flex gap-2.5">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
           <Button disabled={uploadMut.isPending} onClick={() => uploadMut.mutate()} className="flex-1 gap-1.5">

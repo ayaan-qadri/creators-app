@@ -1,10 +1,13 @@
 export type ThemeName = 'minimal' | 'obsidian' | 'sand' | 'ocean';
+export type WebsiteAccent = 'purple' | 'charcoal' | 'orange' | 'red';
+export type WebsiteFont = 'geist' | 'figtree' | 'dmsans' | 'urbanist';
 export type DayName = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
 
 export interface User {
   id: string; email: string | null; phone: string | null;
   firstName: string; lastName: string; fullName: string; username: string;
   avatarUrl: string | null; bio: string; websiteTheme: ThemeName;
+  websiteAccent?: WebsiteAccent; websiteFont?: WebsiteFont;
   websitePublished: boolean; profileCompleted: boolean; authProvider: string; createdAt: string;
 }
 

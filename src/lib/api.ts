@@ -153,7 +153,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   if (pathname === '/api/auth/login' && method === 'POST') {
     const user = db.users.find((u) => u.email?.toLowerCase() === String(body.email || '').trim().toLowerCase());
-    if (!user || !user.password || user.password !== body.password) throw new Error('Incorrect email or password. Try again or reset your password.');
+    if (!user || !user.password || user.password !== body.password) throw new Error('Incorrect password. Try again or reset it.');
     return { token: `mock_${user.id}`, user: stripUser(user), isNewUser: false } as T;
   }
 
@@ -168,7 +168,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     const identifier = String(body.identifier || '').replace(/\s+/g, '').toLowerCase();
     const row = [...db.otps].reverse().find((o) => o.identifier === identifier && !o.verified);
     if (!row || row.expiresAt < Date.now()) throw new Error('Code expired or missing. Please request a new one.');
-    if (row.code !== body.code) throw new Error('Incorrect verification code. Please try again.');
+    if (row.code !== body.code) throw new Error("That code didn't match. Try again.");
     row.verified = true;
     const isEmail = identifier.includes('@');
     let user = db.users.find((u) => (isEmail ? u.email?.toLowerCase() === identifier : u.phone === identifier));
@@ -225,7 +225,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
       if (db.users.some((x) => x.username.toLowerCase() === u && x.id !== me.id)) throw new Error('That username is already taken.');
       me.username = u;
     }
-    for (const k of ['firstName', 'lastName', 'bio', 'websiteTheme', 'websitePublished', 'profileCompleted'] as const) {
+    for (const k of ['firstName', 'lastName', 'bio', 'websiteTheme', 'websiteAccent', 'websiteFont', 'websitePublished', 'profileCompleted'] as const) {
       if (body[k] !== undefined) (me as any)[k] = typeof body[k] === 'string' ? body[k].trim() : body[k];
     }
     me.fullName = `${me.firstName} ${me.lastName}`.trim() || me.username;
@@ -252,11 +252,16 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     return { cancelledCount: list.length, totalRefunded: list.reduce((s, b) => s + b.priceInr, 0), ...bookingsPayload(db, me.id) } as T;
   }
 
-  const bkMatch = pathname.match(/^\/api\/bookings\/([^/]+)\/(accept|decline|cancel|join)$/);
+  const bkMatch = pathname.match(/^\/api\/bookings\/([^/]+)\/(accept|decline|cancel|join|restore)$/);
   if (bkMatch && method === 'POST') {
     const me = authed(db, token), row = db.bookings.find((b) => b.id === bkMatch[1] && b.creatorId === me.id);
     if (!row) throw new Error('Booking not found.');
     const action = bkMatch[2];
+    if (action === 'restore') {
+      Object.assign(row, { status: 'pending', declineReason: null, declineMessage: null, refunded: false, refundAmount: 0, expiresAt: hrs(new Date(), 24) });
+      saveDb(db);
+      return { restored: row.clientName, ...bookingsPayload(db, me.id) } as T;
+    }
     if (action === 'join') {
       const roomCode = `creators-${row.id.replace(/[^a-z0-9]/gi, '').slice(-8)}`;
       return { roomUrl: `https://meet.creators.app/${roomCode}`, roomCode, callType: row.callType, durationMin: row.durationMin, clientName: row.clientName, clientHandle: row.clientHandle } as T;

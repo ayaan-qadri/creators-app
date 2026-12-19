@@ -75,7 +75,7 @@ export function AvailabilityScreen() {
   const runAction = (a: { type: 'back' } | { type: 'tab'; target: 'availability' | 'pricing' }) => (a.type === 'back' ? navigate({ to: '/bookings' }) : setTab(a.target));
 
   return (
-    <div className="mx-auto max-w-265 px-5 py-5 pb-16 lg:px-10 lg:py-5 lg:pb-8">
+    <div className="mx-auto max-w-265 px-5 py-5 pb-10 lg:px-10 lg:py-5 lg:pb-8">
       <button onClick={() => (isDirty ? setPending({ type: 'back' }) : navigate({ to: '/bookings' }))} className="mb-1 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Bookings</button>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -100,7 +100,36 @@ export function AvailabilityScreen() {
         </TabsList>
         <TabsContent value="availability" className="mt-3.5">
           <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-            <WeeklyHoursCard weeklyHours={draft.weeklyHours} onChange={(weeklyHours) => patch({ weeklyHours })} />
+            <div className="space-y-3">
+              <WeeklyHoursCard weeklyHours={draft.weeklyHours} onChange={(weeklyHours) => patch({ weeklyHours })} />
+              {user && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0 leading-tight">
+                      <div className="text-[10.5px] text-muted-foreground">Your booking page</div>
+                      <div className="truncate text-[13px] font-semibold text-foreground">creators.app/{user.username}</div>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      className="gap-1 rounded-full"
+                      onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/creators/${user.username}`); toast.success('Booking page link copied!'); }}
+                    >
+                      <Copy className="h-3 w-3" />Copy
+                    </Button>
+                    <Button asChild size="xs" className="gap-1 rounded-full">
+                      <Link to="/creators/$username" params={{ username: user.username }}>
+                        <ArrowUpRight className="h-3 w-3" />Open
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="space-y-3">
               <UnavailableDaysCard
                 items={data.unavailableDays}
@@ -110,6 +139,19 @@ export function AvailabilityScreen() {
                 onDelete={(id) => delMut.mutate(id)}
               />
               <BookingRulesCard breakMinutes={draft.breakMinutes} noticeHours={draft.noticeHours} maxDaysAhead={draft.maxDaysAhead} onChange={patch} onReset={() => patch(data.recommendedRules)} />
+              <div className="rounded-xl border border-border bg-card p-3.5">
+                <h3 className="text-[14px] font-semibold">Barter collaborations</h3>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
+                  Whether brands can offer you a product-exchange deal instead of a paid one — based on your Instagram follower count.
+                </p>
+                <div className="mt-2 flex items-center gap-1.5 text-[11.5px] font-semibold text-foreground">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+                  <span>Available to you — under 10,000 Instagram followers</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
+                  AI never takes a barter call, even if your AI agent is on. You'll handle those yourself.
+                </p>
+              </div>
             </div>
           </div>
         </TabsContent>
@@ -117,30 +159,6 @@ export function AvailabilityScreen() {
           <PricingTab videoEnabled={draft.videoEnabled} videoPrice30={draft.videoPrice30} voiceEnabled={draft.voiceEnabled} voicePrice15={draft.voicePrice15} onChange={patch} />
         </TabsContent>
       </Tabs>
-
-      {user && (
-        <div className="fixed bottom-4 right-5 z-20 hidden items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 shadow-sm sm:flex">
-          <Globe className="h-3.5 w-3.5 text-muted-foreground" />
-          <div className="pr-1 leading-tight">
-            <div className="text-[10px] text-muted-foreground">Your booking page</div>
-            <div className="text-xs font-semibold text-foreground">creators.app/{user.username}</div>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            className="gap-1 rounded-full"
-            onClick={() => { navigator.clipboard?.writeText(`${window.location.origin}/creators/${user.username}`); toast.success('Booking page link copied!'); }}
-          >
-            <Copy className="h-3 w-3" />Copy
-          </Button>
-          <Button asChild size="xs" className="gap-1 rounded-full">
-            <Link to="/creators/$username" params={{ username: user.username }}>
-              <ArrowUpRight className="h-3 w-3" />Open
-            </Link>
-          </Button>
-        </div>
-      )}
 
       {pending && (
         <UnsavedChangesModal

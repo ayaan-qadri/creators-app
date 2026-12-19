@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { ErrorBox } from '../auth.utils';
+import { InlineFieldError } from '../auth.utils';
 
 interface AuthEntryFormProps {
   mode: 'email' | 'phone'; defaultValue: string;
@@ -40,6 +40,7 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
   });
 
   const busy = continueMut.isPending || oauthMut.isPending;
+  const fieldError = continueMut.error?.message || errors.value?.message;
 
   return (
     <form noValidate onSubmit={handleSubmit((v) => continueMut.mutate(v.value.trim()))} className="space-y-4">
@@ -51,16 +52,26 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
         <p className="mt-1 text-[13px] text-muted-foreground">Please sign in or sign up below.</p>
       </div>
 
-      <ErrorBox message={continueMut.error?.message || oauthMut.error?.message || errors.value?.message} />
-
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
+      <div>
+        <div className="mb-1.5 flex items-center justify-between">
           <Label htmlFor="auth-entry-input" className="text-xs">{mode === 'email' ? 'Email' : 'Mobile Number'}</Label>
           <Button type="button" variant="link" size="xs" className="h-auto gap-1 px-0 text-xs text-muted-foreground" onClick={() => { onModeChange(mode === 'email' ? 'phone' : 'email'); setValue('value', ''); clearErrors(); continueMut.reset(); oauthMut.reset(); }}>
             {mode === 'email' ? <><Smartphone className="h-3 w-3" />Use Mobile Number</> : <><Mail className="h-3 w-3" />Use Email</>}
           </Button>
         </div>
-        <Input id="auth-entry-input" type={mode === 'email' ? 'email' : 'tel'} autoFocus className="h-10" placeholder={mode === 'email' ? 'aanya@creators.app' : '+91 98765 43210'} {...register('value', { required: mode === 'email' ? 'Enter your email.' : 'Enter your mobile number.' })} />
+        <Input
+          id="auth-entry-input"
+          type={mode === 'email' ? 'email' : 'tel'}
+          autoFocus
+          aria-invalid={Boolean(fieldError)}
+          className={`h-10 ${fieldError ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : ''}`}
+          placeholder={mode === 'email' ? 'aanya@creators.app' : '+91 98765 43210'}
+          {...register('value', {
+            required: mode === 'email' ? 'Please enter a valid email address.' : 'Enter your mobile number.',
+            onChange: () => continueMut.isError && continueMut.reset(),
+          })}
+        />
+        <InlineFieldError message={fieldError || oauthMut.error?.message} />
       </div>
 
       <Button type="submit" disabled={busy || !value?.trim()} className="h-10 w-full font-semibold">

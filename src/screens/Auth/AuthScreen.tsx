@@ -85,7 +85,7 @@ export function AuthScreen() {
       </main>
 
       <Dialog open={open} onOpenChange={(o) => (!onboarding || o) && setOpen(o)}>
-        <DialogContent className={step === 'website' ? 'max-w-3xl border-0 bg-transparent p-0 shadow-none sm:max-w-3xl' : 'p-7 sm:max-w-105'} showCloseButton={step !== 'profile' && step !== 'website'}>
+        <DialogContent className={step === 'website' ? 'max-w-4xl border-0 bg-transparent p-0 shadow-none sm:max-w-4xl' : 'p-7 sm:max-w-105'} showCloseButton={step !== 'profile' && step !== 'website'}>
           <DialogTitle className="sr-only">Creators.app Authentication</DialogTitle>
           {step === 'website' ? (
             <WebsiteCustomizeCard onBack={() => setStep('profile')} onPublished={() => navigate({ to: '/bookings' })} />

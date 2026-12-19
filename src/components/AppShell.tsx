@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   BarChart3, Briefcase, CalendarCheck, CalendarClock, ChevronRight, ChevronsUpDown,
-  ExternalLink, GraduationCap, Home, LogOut, Menu, MessageSquare, SlidersHorizontal, Wallet, Zap,
+  ExternalLink, GraduationCap, Home, LogOut, Menu, MessageSquare, SlidersHorizontal, Video, Wallet, X, Zap,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { getInitials } from '@/lib/format';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useCallAlertStore } from '@/store/useCallAlertStore';
 import type { BookingsData } from '@/types';
+import type { ActiveCallRoom } from '@/screens/Bookings/bookings.utils';
+import { CallRoomModal } from '@/screens/Bookings/components/CallRoomModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,13 +52,23 @@ export function AppShell() {
   const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { previewMode, dismissed, dismiss } = useCallAlertStore();
+  const [globalRoom, setGlobalRoom] = useState<ActiveCallRoom | null>(null);
 
   const { data: bookings } = useQuery({
     queryKey: ['bookings'],
     queryFn: () => apiFetch<BookingsData>('/api/bookings'),
     enabled: Boolean(user?.profileCompleted),
   });
+  const joinGlobalMut = useMutation({
+    mutationFn: (id: string) => apiFetch<ActiveCallRoom>(`/api/bookings/${id}/join`, { method: 'POST' }),
+    onSuccess: (room) => { dismiss(); setGlobalRoom(room); },
+    onError: (e) => toast.error(e.message),
+  });
   if (!user) return null;
+
+  const nextCall = bookings?.nextCall;
+  const showCallAlert = Boolean(nextCall && previewMode !== 'normal' && !dismissed && pathname !== '/bookings');
 
   const counts = { pending: bookings?.stats.pendingCount ?? 0, brands: bookings?.aiLeads.length ?? 0 };
   const avatarFallback = (cls: string) => (
@@ -198,6 +211,67 @@ export function AppShell() {
       </Sheet>
 
       <main className="min-w-0 flex-1 bg-background"><Outlet /></main>
+
+      {showCallAlert && nextCall && (
+        <div className="fixed right-4 top-4 z-40 w-[332px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-background p-4 shadow-modal">
+          <button
+            type="button"
+            aria-label="Dismiss call notification"
+            onClick={dismiss}
+            className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+          <div className="flex items-start gap-3 pr-5">
+            <Avatar className="size-9 shrink-0">
+              <AvatarFallback className="text-xs font-semibold">{getInitials(nextCall.clientName)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              {previewMode === 'live' ? (
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-red-600">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-600" />Live now
+                </div>
+              ) : (
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Starts in 10 min</div>
+              )}
+              <p className="mt-0.5 text-[13px] font-semibold leading-snug text-foreground">
+                {previewMode === 'live'
+                  ? `${nextCall.clientName.split(' ')[0]} is waiting — your call has started`
+                  : `Your call with ${nextCall.clientName.split(' ')[0]} is coming up`}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {nextCall.clientName} · {nextCall.callType === 'video' ? 'Video' : 'Voice'} · {nextCall.durationMin} min
+              </p>
+            </div>
+          </div>
+          <div className="mt-3.5 grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => {
+                dismiss();
+                if (previewMode === 'soon') toast.info("We'll remind you in 5 minutes");
+              }}
+            >
+              {previewMode === 'live' ? 'Dismiss' : 'Remind me in 5 min'}
+            </Button>
+            <Button
+              size="sm"
+              disabled={joinGlobalMut.isPending}
+              onClick={() => joinGlobalMut.mutate(nextCall.id)}
+              className={`h-8 gap-1.5 text-xs ${previewMode === 'live' ? 'bg-destructive text-white hover:bg-destructive/90' : ''}`}
+            >
+              <Video className="h-3.5 w-3.5" />
+              {previewMode === 'live' ? 'Join now' : 'Open lobby'}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {globalRoom && (
+        <CallRoomModal room={globalRoom} onLeave={() => { setGlobalRoom(null); toast.info('Call ended'); }} />
+      )}
     </div>
   );
 }
