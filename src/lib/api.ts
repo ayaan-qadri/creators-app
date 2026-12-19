@@ -289,7 +289,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
   if (pathname === '/api/availability/unavailable-days' && method === 'POST') {
     const me = authed(db, token), rec = ensureAvail(db, me.id);
-    rec.unavailableDays.push({ id: uid('unavail'), startDate: body.startDate, endDate: body.endDate, label: String(body.label || '').trim(), createdAt: new Date().toISOString() });
+    rec.unavailableDays.push({ id: uid('unavail'), startDate: body.startDate, endDate: body.endDate, label: String(body.label || '').trim() || 'Unavailable', createdAt: new Date().toISOString() });
     rec.unavailableDays.sort((a, b) => a.startDate.localeCompare(b.startDate)); saveDb(db);
     return availPayload(db, me.id) as T;
   }

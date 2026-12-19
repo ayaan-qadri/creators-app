@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { Mail, Smartphone } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
@@ -41,7 +42,7 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
   const busy = continueMut.isPending || oauthMut.isPending;
 
   return (
-    <form onSubmit={handleSubmit((v) => continueMut.mutate(v.value.trim()))} className="space-y-4">
+    <form noValidate onSubmit={handleSubmit((v) => continueMut.mutate(v.value.trim()))} className="space-y-4">
       <div className="mb-5 flex flex-col items-center text-center">
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted ring-1 ring-border">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">C</div>
@@ -55,8 +56,8 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="auth-entry-input" className="text-xs">{mode === 'email' ? 'Email' : 'Mobile Number'}</Label>
-          <Button type="button" variant="link" size="xs" className="h-auto px-0 text-xs text-muted-foreground" onClick={() => { onModeChange(mode === 'email' ? 'phone' : 'email'); setValue('value', ''); clearErrors(); continueMut.reset(); oauthMut.reset(); }}>
-            {mode === 'email' ? 'Use Mobile Number' : 'Use Email'}
+          <Button type="button" variant="link" size="xs" className="h-auto gap-1 px-0 text-xs text-muted-foreground" onClick={() => { onModeChange(mode === 'email' ? 'phone' : 'email'); setValue('value', ''); clearErrors(); continueMut.reset(); oauthMut.reset(); }}>
+            {mode === 'email' ? <><Smartphone className="h-3 w-3" />Use Mobile Number</> : <><Mail className="h-3 w-3" />Use Email</>}
           </Button>
         </div>
         <Input id="auth-entry-input" type={mode === 'email' ? 'email' : 'tel'} autoFocus className="h-10" placeholder={mode === 'email' ? 'aanya@creators.app' : '+91 98765 43210'} {...register('value', { required: mode === 'email' ? 'Enter your email.' : 'Enter your mobile number.' })} />

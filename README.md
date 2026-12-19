@@ -18,10 +18,9 @@ src/
   router.tsx           # TanStack Router route tree + Sonner Toaster
   types.ts             # Shared domain types
   lib/
-    api.ts             # apiFetch entry point (delegates to mockApi.ts)
-    mockApi.ts         # localStorage-persisted mock backend (auth, OTP, bookings, availability, public page)
-    queryClient.ts     # TanStack Query client
+    api.ts             # localStorage-persisted mock backend (auth, OTP, bookings, availability, public page)
     format.ts          # INR, date & countdown helpers
+    utils.ts           # shadcn/ui class helpers
   store/
     useAuthStore.ts    # Zustand auth session store
   components/
