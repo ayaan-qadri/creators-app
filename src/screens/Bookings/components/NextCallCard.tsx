@@ -4,8 +4,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import type { CallPreviewMode } from '../bookings.utils';
 
-export function NextCallCard({ booking, previewMode, busy, onModeChange, onJoin }: {
-  booking: Booking; previewMode: CallPreviewMode; busy: boolean; onModeChange: (m: CallPreviewMode) => void; onJoin: (b: Booking) => void;
+export function NextCallCard({ booking, previewMode, busy, onJoin }: {
+  booking: Booking; previewMode: CallPreviewMode; busy: boolean; onJoin: (b: Booking) => void;
 }) {
   const msToStart = new Date(booking.scheduledStart).getTime() - Date.now();
   const open = previewMode !== 'normal' || msToStart <= 600_000;
@@ -60,16 +60,6 @@ export function NextCallCard({ booking, previewMode, busy, onModeChange, onJoin 
             ? `Check your camera and mic in the lobby before ${firstName} joins.`
             : 'You can join 10 minutes before the call.'}
       </p>
-      <div className="mt-3 space-y-1">
-        <div className="text-[10px] font-medium uppercase tracking-wider text-white/70">Preview state</div>
-        <div className="flex gap-1 rounded-lg bg-white/10 p-1 text-[10px]">
-          {(['normal', 'soon', 'live'] as const).map((m) => (
-            <button key={m} type="button" onClick={() => onModeChange(m)} className={`flex-1 rounded-md py-1 font-medium transition-colors ${previewMode === m ? 'bg-background text-foreground' : 'text-white/80 hover:text-white'}`}>
-              {m === 'normal' ? 'Locked' : m === 'soon' ? '10m before' : 'Started'}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

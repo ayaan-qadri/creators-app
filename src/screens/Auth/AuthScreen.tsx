@@ -34,7 +34,7 @@ export function AuthScreen() {
   });
 
   const afterAuth = (u: User) => (u.profileCompleted ? navigate({ to: '/bookings' }) : setStep('profile'));
-  const openEntry = (prefill = '') => { if (prefill) { setMode('email'); setIdentifier(prefill); } setStep('entry'); setOpen(true); };
+  const openEntry = () => { setStep('entry'); setOpen(true); };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -48,8 +48,8 @@ export function AuthScreen() {
             <Button onClick={() => navigate({ to: '/bookings' })}>Go to Dashboard</Button>
           ) : (
             <>
-              <Button variant="ghost" onClick={() => openEntry('aanya@creators.app')}>Sign In</Button>
-              <Button onClick={() => openEntry()}>Get Started</Button>
+              <Button variant="ghost" onClick={openEntry}>Sign In</Button>
+              <Button onClick={openEntry}>Get Started</Button>
             </>
           )}
         </div>
@@ -62,7 +62,7 @@ export function AuthScreen() {
         <h1 className="mx-auto max-w-2xl text-balance text-4xl font-bold tracking-tight sm:text-5xl">Your creator page, 1:1 bookings & brand deals in one place</h1>
         <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">Launch your link-in-bio booking page in seconds. Set your weekly hours, approve paid fan & brand calls, and let your AI agent negotiate inbound partnerships.</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Button size="lg" className="h-10 px-6 text-sm font-semibold" onClick={() => openEntry()}>Claim your Creators.app page</Button>
+          <Button size="lg" className="h-10 px-6 text-sm font-semibold" onClick={openEntry}>Claim your Creators.app page</Button>
           <Button size="lg" variant="outline" className="h-10 px-5 text-sm font-semibold" disabled={demoMut.isPending} onClick={() => demoMut.mutate()}>{demoMut.isPending ? 'Signing in...' : 'Try Demo Dashboard \u2192'}</Button>
         </div>
         <div className="mx-auto mt-9 max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/30 text-left">
@@ -80,7 +80,6 @@ export function AuthScreen() {
               </div>
             ))}
           </div>
-          <p className="border-t border-border bg-background px-4 py-2.5 text-center text-xs text-muted-foreground">Demo account: <span className="font-medium text-foreground">aanya@creators.app</span> / <span className="font-medium text-foreground">Password123!</span></p>
         </div>
       </main>
 

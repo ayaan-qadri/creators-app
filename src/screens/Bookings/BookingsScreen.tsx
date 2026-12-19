@@ -51,7 +51,7 @@ export function BookingsScreen() {
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const [cancelAllOpen, setCancelAllOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  const { previewMode, setPreviewMode } = useCallAlertStore();
+  const previewMode = useCallAlertStore((st) => st.previewMode);
   const [callRoom, setCallRoom] = useState<ActiveCallRoom | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({ queryKey: ['bookings'], queryFn: () => apiFetch<BookingsData>('/api/bookings') });
@@ -455,7 +455,7 @@ export function BookingsScreen() {
         </div>
 
         <div className="order-first space-y-3 lg:order-none lg:sticky lg:top-6 lg:self-start">
-          {next && <NextCallCard booking={next} previewMode={previewMode} busy={joinMut.isPending} onModeChange={setPreviewMode} onJoin={(b) => joinMut.mutate(b.id)} />}
+          {next && <NextCallCard booking={next} previewMode={previewMode} busy={joinMut.isPending} onJoin={(b) => joinMut.mutate(b.id)} />}
           {data.aiLeads.length > 0 && (
             <Card onClick={() => setAiOpen(true)} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setAiOpen(true))} className="cursor-pointer gap-1.5 p-4 shadow-none transition-colors hover:border-foreground/25">
               <div className="flex items-center justify-between gap-2">

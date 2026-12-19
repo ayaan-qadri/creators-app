@@ -79,9 +79,6 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
       <Button type="submit" disabled={mut.isPending || (isLogin ? !pwd : !strong)} className="h-10 w-full font-semibold">
         {mut.isPending ? (isLogin ? 'Logging in...' : 'Creating account...') : isLogin ? 'Log In' : 'Create Account'}
       </Button>
-      {isLogin && email === 'aanya@creators.app' && (
-        <p className="text-center text-[11px] text-muted-foreground">Demo password: <span className="font-mono font-medium text-foreground">Password123!</span></p>
-      )}
     </form>
   );
 }

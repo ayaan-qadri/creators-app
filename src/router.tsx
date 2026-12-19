@@ -7,9 +7,6 @@ import { AuthScreen } from '@/screens/Auth/AuthScreen';
 import { BookingsScreen } from '@/screens/Bookings/BookingsScreen';
 import { AvailabilityScreen } from '@/screens/Availability/AvailabilityScreen';
 import { PublicWebsiteScreen } from '@/screens/PublicWebsite/PublicWebsiteScreen';
-import { DashboardScreen } from '@/screens/Dashboard/DashboardScreen';
-import { BrandsScreen } from '@/screens/Brands/BrandsScreen';
-import { WalletScreen } from '@/screens/Wallet/WalletScreen';
 import { PlaceholderScreen } from '@/screens/Placeholder/PlaceholderScreen';
 
 const rootRoute = createRootRoute({ component: () => <><Outlet /><Toaster theme="light" position="bottom-center" richColors /></> });
@@ -34,11 +31,11 @@ const routeTree = rootRoute.addChildren([
   r('/auth', AuthScreen, rootRoute),
   r('/creators/$username', PublicWebsiteScreen, rootRoute),
   appRoute.addChildren([
-    r('/home', DashboardScreen),
+    r('/home', () => <PlaceholderScreen section="home" />),
     r('/bookings', BookingsScreen),
     r('/availability', AvailabilityScreen),
-    r('/brands', BrandsScreen),
-    r('/wallet', WalletScreen),
+    r('/brands', () => <PlaceholderScreen section="brands" />),
+    r('/wallet', () => <PlaceholderScreen section="wallet" />),
     r('/messages', () => <PlaceholderScreen section="messages" />),
     r('/analytics', () => <PlaceholderScreen section="analytics" />),
     r('/dm', () => <PlaceholderScreen section="dm" />),

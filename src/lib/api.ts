@@ -16,6 +16,7 @@ interface MockDb {
   users: MockUser[]; bookings: Booking[]; availability: Record<string, MockAvail>; aiLeads: AiLead[];
   otps: { identifier: string; code: string; expiresAt: number; verified: boolean }[];
   resets: { email: string; token: string; expiresAt: number; used: boolean }[];
+  emptySince?: Record<string, string>;
 }
 
 const defaultWeekly = (): DayAvailability[] => [
@@ -100,8 +101,17 @@ const authed = (db: MockDb, token: string | null) => {
   return u;
 };
 
+const createdAfterEmpty = (db: MockDb, userId: string) => {
+  const since = db.emptySince?.[userId];
+  return (createdAt: string) => !since || createdAt >= since;
+};
+const visibleBookings = (db: MockDb, userId: string) => {
+  const visible = createdAfterEmpty(db, userId);
+  return db.bookings.filter((b) => b.creatorId === userId && visible(b.createdAt));
+};
+
 function bookingsPayload(db: MockDb, creatorId: string): BookingsData {
-  const rows = db.bookings.filter((b) => b.creatorId === creatorId).sort((a, b) => a.scheduledStart.localeCompare(b.scheduledStart));
+  const rows = visibleBookings(db, creatorId).sort((a, b) => a.scheduledStart.localeCompare(b.scheduledStart));
   const pendingRows = rows.filter((b) => b.status === 'pending');
   const slots = new Map<string, number>();
   pendingRows.forEach((p) => slots.set(p.scheduledStart, (slots.get(p.scheduledStart) || 0) + 1));
@@ -112,13 +122,14 @@ function bookingsPayload(db: MockDb, creatorId: string): BookingsData {
   const completed = past.filter((b) => b.status === 'completed').reduce((s, b) => s + b.priceInr, 0);
   return {
     stats: { pendingCount: pending.length, upcomingCount: upcoming.length, expectedEarnings: expected, completedEarnings: completed, totalEarnings: expected + completed, responseSlaHours: pending.length ? 4 : 0 },
-    pending, upcoming, past, nextCall: upcoming.find((b) => new Date(b.scheduledEnd).getTime() > Date.now()) ?? null, aiLeads: creatorId === DEMO_ID ? db.aiLeads : [],
+    pending, upcoming, past, nextCall: upcoming.find((b) => new Date(b.scheduledEnd).getTime() > Date.now()) ?? null, aiLeads: creatorId === DEMO_ID && !db.emptySince?.[creatorId] ? db.aiLeads : [],
   };
 }
 
 const availPayload = (db: MockDb, id: string): AvailabilityData => {
   const r = ensureAvail(db, id);
-  return { ...r, weeklyHours: structuredClone(r.weeklyHours), unavailableDays: structuredClone(r.unavailableDays), recommendedRules: RECOMMENDED };
+  const visible = createdAfterEmpty(db, id);
+  return { ...r, weeklyHours: structuredClone(r.weeklyHours), unavailableDays: structuredClone(r.unavailableDays.filter((u) => visible(u.createdAt))), recommendedRules: RECOMMENDED };
 };
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -210,6 +221,15 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   if (pathname === '/api/auth/me') return { user: stripUser(authed(db, token)) } as T;
 
+  if (pathname === '/api/demo' && method === 'GET') return { emptyData: Boolean(db.emptySince?.[authed(db, token).id]) } as T;
+  if (pathname === '/api/demo' && method === 'PUT') {
+    const me = authed(db, token);
+    db.emptySince ??= {};
+    if (body.emptyData) db.emptySince[me.id] = new Date().toISOString(); else delete db.emptySince[me.id];
+    saveDb(db);
+    return { emptyData: Boolean(body.emptyData) } as T;
+  }
+
   if (pathname === '/api/profile/check-username') {
     const me = authed(db, token), u = (params.get('username') || '').trim().toLowerCase();
     if (!USERNAME_RE.test(u)) return { available: false, error: 'Use 3-24 characters: letters, numbers, dots, hyphens, or underscores.' } as T;
@@ -246,7 +266,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (pathname === '/api/bookings' && method === 'GET') return bookingsPayload(db, authed(db, token).id) as T;
 
   if (pathname === '/api/bookings/cancel-all' && method === 'POST') {
-    const me = authed(db, token), list = db.bookings.filter((b) => b.creatorId === me.id && b.status === 'upcoming');
+    const me = authed(db, token), list = visibleBookings(db, me.id).filter((b) => b.status === 'upcoming');
     list.forEach((b) => Object.assign(b, { status: 'cancelled', declineReason: 'Cancelled all upcoming calls', refunded: true, refundAmount: b.priceInr }));
     saveDb(db);
     return { cancelledCount: list.length, totalRefunded: list.reduce((s, b) => s + b.priceInr, 0), ...bookingsPayload(db, me.id) } as T;

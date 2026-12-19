@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   BarChart3, Briefcase, CalendarCheck, CalendarClock, ChevronRight, ChevronsUpDown,
-  ExternalLink, GraduationCap, Home, LogOut, Menu, MessageSquare, SlidersHorizontal, Video, Wallet, X, Zap,
+  ExternalLink, GraduationCap, Home, LogOut, Menu, MessageSquare, Video, Wallet, X, Zap,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { getInitials } from '@/lib/format';
@@ -13,6 +13,7 @@ import { useCallAlertStore } from '@/store/useCallAlertStore';
 import type { BookingsData } from '@/types';
 import type { ActiveCallRoom } from '@/screens/Bookings/bookings.utils';
 import { CallRoomModal } from '@/screens/Bookings/components/CallRoomModal';
+import { DemoPanel } from '@/components/DemoPanel';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -153,12 +154,6 @@ export function AppShell() {
             >
               <ExternalLink className="h-3.5 w-3.5" />Preview booking page
             </DropdownMenuItem>
-            <DropdownMenuItem
-              className="whitespace-nowrap"
-              onClick={() => { onNavigate?.(); navigate({ to: '/availability' }); }}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />Availability & pricing
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
@@ -210,7 +205,7 @@ export function AppShell() {
         </SheetContent>
       </Sheet>
 
-      <main className="min-w-0 flex-1 bg-background"><Outlet /></main>
+      <main className="min-w-0 flex-1 bg-background pb-14"><Outlet /></main>
 
       {showCallAlert && nextCall && (
         <div className="fixed right-4 top-4 z-40 w-[332px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-background p-4 shadow-modal">
@@ -268,6 +263,8 @@ export function AppShell() {
           </div>
         </div>
       )}
+
+      <DemoPanel />
 
       {globalRoom && (
         <CallRoomModal room={globalRoom} onLeave={() => { setGlobalRoom(null); toast.info('Call ended'); }} />
