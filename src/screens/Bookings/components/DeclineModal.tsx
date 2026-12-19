@@ -27,7 +27,7 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: {
         <DialogHeader className="gap-1">
           <DialogTitle>Decline {firstName}'s request?</DialogTitle>
           <DialogDescription className="text-xs">
-            {formatDateRange(booking.scheduledStart, booking.scheduledEnd)} · {booking.callType === 'video' ? 'Video' : 'Voice'} · {booking.durationMin} min · {formatInr(booking.priceInr)}
+            {formatDateRange(booking.scheduledStart, booking.scheduledEnd)} &middot; {booking.callType === 'video' ? 'Video' : 'Voice'} &middot; {booking.durationMin} min &middot; {formatInr(booking.priceInr)}
           </DialogDescription>
         </DialogHeader>
 
@@ -60,7 +60,7 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: {
               rows={3}
               maxLength={300}
               {...register('message')}
-              placeholder={`e.g. "So sorry ${firstName}, I'm travelling that day — would love to chat another time!"`}
+              placeholder={`e.g. "So sorry ${firstName}, I'm travelling that day but would love to chat another time!"`}
               className="text-xs"
             />
             <div className="text-right text-[10.5px] text-muted-foreground">{message.length} / 300</div>
@@ -88,7 +88,7 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: {
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>Cancel</Button>
             <Button type="submit" size="sm" disabled={busy} className="bg-destructive text-white hover:bg-destructive/90">
-              {busy ? 'Declining…' : 'Decline request'}
+              {busy ? 'Declining...' : 'Decline request'}
             </Button>
           </div>
         </form>

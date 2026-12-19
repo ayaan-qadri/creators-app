@@ -69,7 +69,7 @@ export function BookingsScreen() {
   };
   const acceptMut = useMutation({
     mutationFn: (id: string) => apiFetch<BookingsData & { accepted: string; autoRefundedCount: number; autoRefundedNames: string[] }>(`/api/bookings/${id}/accept`, { method: 'POST' }),
-    onSuccess: (r) => update(r, r.autoRefundedCount ? `Accepted ${r.accepted} · ${r.autoRefundedNames.join(', ')} refunded automatically` : `Accepted call request from ${r.accepted}`),
+    onSuccess: (r) => update(r, r.autoRefundedCount ? `Accepted ${r.accepted} \u00b7 ${r.autoRefundedNames.join(', ')} refunded automatically` : `Accepted call request from ${r.accepted}`),
     onError: (e) => toast.error(e.message),
   });
   const restoreMut = useMutation({
@@ -83,7 +83,7 @@ export function BookingsScreen() {
       qc.setQueryData(['bookings'], r);
       setSelected(null);
       setDeclineTarget(null);
-      toast.success(`Request declined · ${r.declined} is refunded ${formatInr(r.refundAmount)}`, {
+      toast.success(`Request declined \u00b7 ${r.declined} is refunded ${formatInr(r.refundAmount)}`, {
         action: { label: 'Undo', onClick: () => restoreMut.mutate(vars.id) },
       });
     },
@@ -91,12 +91,12 @@ export function BookingsScreen() {
   });
   const cancelMut = useMutation({
     mutationFn: (id: string) => apiFetch<BookingsData & { cancelled: string; refundAmount: number }>(`/api/bookings/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason: 'Cancelled by creator' }) }),
-    onSuccess: (r) => update(r, `Cancelled call with ${r.cancelled} · ${formatInr(r.refundAmount)} refunded`, 'info'),
+    onSuccess: (r) => update(r, `Cancelled call with ${r.cancelled} \u00b7 ${formatInr(r.refundAmount)} refunded`, 'info'),
     onError: (e) => toast.error(e.message),
   });
   const cancelAllMut = useMutation({
     mutationFn: () => apiFetch<BookingsData & { cancelledCount: number; totalRefunded: number }>('/api/bookings/cancel-all', { method: 'POST' }),
-    onSuccess: (r) => update(r, `Cancelled ${r.cancelledCount} upcoming calls · ${formatInr(r.totalRefunded)} refunded`, 'info'),
+    onSuccess: (r) => update(r, `Cancelled ${r.cancelledCount} upcoming calls \u00b7 ${formatInr(r.totalRefunded)} refunded`, 'info'),
     onError: (e) => toast.error(e.message),
   });
   const joinMut = useMutation({
@@ -144,12 +144,12 @@ export function BookingsScreen() {
 
           <div className="relative grid items-center gap-8 md:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/65">Bookings · 1:1 Calls</div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/65">Bookings &middot; 1:1 Calls</div>
               <h2 className="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
                 Get paid for your time, and let brands come to you
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
-                Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices — and approve every request.
+                Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices, and approve every request.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Button onClick={() => navigate({ to: '/availability' })} className="h-10 gap-1.5 bg-background px-5 font-semibold text-foreground hover:bg-background/90">
@@ -167,9 +167,9 @@ export function BookingsScreen() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-sm font-semibold">Priya Sharma</div>
-                    <div className="text-[11.5px] text-muted-foreground">Video · 30 min · Thu 4:00 PM</div>
+                    <div className="text-[11.5px] text-muted-foreground">Video &middot; 30 min &middot; Thu 4:00 PM</div>
                   </div>
-                  <div className="text-sm font-bold">₹1,500</div>
+                  <div className="text-sm font-bold">&#8377;1,500</div>
                 </div>
                 <div className="mt-3.5 grid grid-cols-2 gap-2">
                   <div className="rounded-lg border border-border py-1.5 text-center text-xs font-medium text-foreground">Decline</div>
@@ -187,7 +187,7 @@ export function BookingsScreen() {
         <div className="mt-7">
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              Get started · 2 steps · 2 is optional
+              Get started &middot; 2 steps &middot; 2 is optional
             </span>
             <span className="text-xs font-medium text-muted-foreground">0 of 2 done</span>
           </div>
@@ -196,7 +196,7 @@ export function BookingsScreen() {
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">1</span>
               <h3 className="mt-3 text-sm font-semibold">Set your hours &amp; prices</h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Pick when people can book you and what each call costs — all on one page.
+                Pick when people can book you and what each call costs, all on one page.
               </p>
               <Button size="sm" onClick={() => navigate({ to: '/availability' })} className="mt-4 w-fit gap-1.5">
                 <CalendarCheck className="h-3.5 w-3.5" />Set hours &amp; prices
@@ -261,7 +261,7 @@ export function BookingsScreen() {
         <div className="flex shrink-0 items-center justify-end gap-2 pl-12 sm:pl-0">
           <Button variant="outline" size="sm" disabled={acceptMut.isPending} onClick={() => setDeclineTarget(b)}>Decline</Button>
           <Button size="sm" disabled={acceptMut.isPending} onClick={() => acceptMut.mutate(b.id)}>
-            {acceptMut.isPending && acceptMut.variables === b.id ? 'Saving…' : 'Accept'}
+            {acceptMut.isPending && acceptMut.variables === b.id ? 'Saving...' : 'Accept'}
           </Button>
         </div>
       </div>
@@ -276,9 +276,9 @@ export function BookingsScreen() {
           <h1 className="text-2xl font-bold tracking-tight">Bookings</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
             <span><strong className="font-semibold text-foreground">{formatInr(data.stats.expectedEarnings)}</strong> expected</span>
-            <span>·</span>
+            <span>&middot;</span>
             <span><strong className="font-semibold text-foreground">{formatInr(data.stats.completedEarnings)}</strong> completed</span>
-            <span>·</span>
+            <span>&middot;</span>
             <Link to="/wallet" className="font-medium text-foreground underline-offset-4 hover:underline">View wallet</Link>
           </p>
         </div>
@@ -333,7 +333,7 @@ export function BookingsScreen() {
                           {formatDateRange(group.scheduledStart, group.scheduledEnd)}
                         </span>
                         <span className="font-medium text-amber-800">
-                          Pick 1 of {group.items.length} — others refund automatically
+                          Pick 1 of {group.items.length}. Others refund automatically
                         </span>
                       </div>
                       <div className="divide-y">{group.items.map((b) => renderRequestRow(b, false))}</div>
@@ -368,8 +368,8 @@ export function BookingsScreen() {
                             <div className="min-w-0">
                               <div className="truncate text-[13.5px] font-semibold">{b.clientName}</div>
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                                <span>{formatTimeWindow(b.scheduledStart, b.scheduledEnd)}</span>·
-                                <span className="inline-flex items-center gap-1">{b.callType === 'video' ? <Video className="h-3 w-3" /> : <Phone className="h-3 w-3" />}{b.durationMin}m</span>·
+                                <span>{formatTimeWindow(b.scheduledStart, b.scheduledEnd)}</span>&middot;
+                                <span className="inline-flex items-center gap-1">{b.callType === 'video' ? <Video className="h-3 w-3" /> : <Phone className="h-3 w-3" />}{b.durationMin}m</span>&middot;
                                 <span className="font-medium text-foreground">{formatInr(b.priceInr)}</span>
                               </div>
                             </div>
@@ -439,7 +439,7 @@ export function BookingsScreen() {
                             <Badge variant="secondary" className={b.status === 'completed' ? 'bg-emerald-50 text-emerald-700 capitalize' : 'capitalize'}>{b.status}</Badge>
                             {b.refunded && <Badge variant="secondary" className="bg-amber-50 text-amber-800">Refunded {formatInr(b.refundAmount)}</Badge>}
                           </div>
-                          <p className="mt-0.5 text-xs text-muted-foreground">{formatDateRange(b.scheduledStart, b.scheduledEnd)} · {b.callType === 'video' ? 'Video' : 'Voice'} · {b.durationMin}m</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{formatDateRange(b.scheduledStart, b.scheduledEnd)} &middot; {b.callType === 'video' ? 'Video' : 'Voice'} &middot; {b.durationMin}m</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-3">

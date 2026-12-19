@@ -45,7 +45,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
     <form onSubmit={handleSubmit((v) => mut.mutate(v))} className="w-full max-w-4xl overflow-hidden rounded-2xl border bg-background p-5 shadow-modal sm:p-6">
       <div className="mb-4 text-center">
         <h2 className="text-xl font-bold tracking-tight">Here's your website</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">Preview and customize the look — you can always change this later.</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">Preview and customize the look. You can always change this later.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_290px]">
@@ -115,7 +115,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
                 <div className={`mt-2 inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold ${accent.btn}`}>Join session</div>
               </div>
               <div className="text-[10px] font-semibold text-foreground">Subscriptions</div>
-              {[['Community', '₹199/mo'], ['Inner Circle', '₹599/mo']].map(([name, price]) => (
+              {[['Community', '\u20b9199/mo'], ['Inner Circle', '\u20b9599/mo']].map(([name, price]) => (
                 <div key={name} className="rounded-lg border border-border p-2">
                   <div className="text-[10px] font-semibold">{name}</div>
                   <div className="text-[10px] font-bold">{price}</div>
@@ -189,7 +189,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="outline" onClick={onBack} className="h-10">Back</Button>
         <Button type="submit" disabled={mut.isPending} className={`h-10 px-6 font-semibold ${accent.btn}`}>
-          {mut.isPending ? 'Publishing…' : 'Complete Building the Website'}
+          {mut.isPending ? 'Publishing...' : 'Complete Building the Website'}
         </Button>
       </div>
     </form>

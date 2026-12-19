@@ -21,7 +21,7 @@ function Bootstrap() {
       .catch(() => logout());
   }, []);
   return booted ? <RouterProvider router={router} /> : (
-    <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#71717a]">Loading Creators.app…</div>
+    <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#71717a]">Loading Creators.app...</div>
   );
 }
 

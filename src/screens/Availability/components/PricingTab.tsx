@@ -9,8 +9,8 @@ export function PricingTab({ videoEnabled, videoPrice30, voiceEnabled, voicePric
   onChange: (p: { videoEnabled?: boolean; videoPrice30?: number; voiceEnabled?: boolean; voicePrice15?: number }) => void;
 }) {
   const rows = [
-    { key: 'video', title: '1:1 Video Call · 30 min', desc: 'Deep-dive feedback sessions, strategy reviews, and brand briefings.', enabled: videoEnabled, price: videoPrice30, toggle: (v: boolean) => onChange({ videoEnabled: v }), setPrice: (v: number) => onChange({ videoPrice30: v }), Icon: Video },
-    { key: 'voice', title: '1:1 Voice Call · 15 min', desc: 'Quick Q&As, introductions, and portfolio pointers over audio.', enabled: voiceEnabled, price: voicePrice15, toggle: (v: boolean) => onChange({ voiceEnabled: v }), setPrice: (v: number) => onChange({ voicePrice15: v }), Icon: Phone },
+    { key: 'video', title: '1:1 Video Call \u00b7 30 min', desc: 'Deep-dive feedback sessions, strategy reviews, and brand briefings.', enabled: videoEnabled, price: videoPrice30, toggle: (v: boolean) => onChange({ videoEnabled: v }), setPrice: (v: number) => onChange({ videoPrice30: v }), Icon: Video },
+    { key: 'voice', title: '1:1 Voice Call \u00b7 15 min', desc: 'Quick Q&As, introductions, and portfolio pointers over audio.', enabled: voiceEnabled, price: voicePrice15, toggle: (v: boolean) => onChange({ voiceEnabled: v }), setPrice: (v: number) => onChange({ voicePrice15: v }), Icon: Phone },
   ];
   return (
     <div className="mt-6 max-w-2xl space-y-4">
@@ -22,7 +22,7 @@ export function PricingTab({ videoEnabled, videoPrice30, voiceEnabled, voicePric
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Label htmlFor={`price-${key}`} className="text-xs text-muted-foreground">Session price (INR)</Label>
-            <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₹</span><Input id={`price-${key}`} type="number" min={0} step={100} value={price} disabled={!enabled} onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))} className="w-36 pl-7 font-semibold" /></div>
+            <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">&#8377;</span><Input id={`price-${key}`} type="number" min={0} step={100} value={price} disabled={!enabled} onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))} className="w-36 pl-7 font-semibold" /></div>
           </div>
         </Card>
       ))}

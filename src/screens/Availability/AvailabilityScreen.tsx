@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useBlocker } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowUpRight, Calendar, Copy, Globe, Tag } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -23,17 +23,17 @@ const toDraft = (d: AvailabilityData): AvailabilityDraft => ({
 
 export function AvailabilityScreen() {
   const user = useAuthStore((s) => s.user);
-  const navigate = useNavigate();
   const qc = useQueryClient();
   const { data, isLoading, isError, error, refetch } = useQuery({ queryKey: ['availability'], queryFn: () => apiFetch<AvailabilityData>('/api/availability') });
   const { data: bookingsData } = useQuery({ queryKey: ['bookings'], queryFn: () => apiFetch<BookingsData>('/api/bookings') });
   const [tab, setTab] = useState<'availability' | 'pricing'>('availability');
   const [draft, setDraft] = useState<AvailabilityDraft | null>(null);
   const [savedJson, setSavedJson] = useState('');
-  const [pending, setPending] = useState<{ type: 'back' } | { type: 'tab'; target: 'availability' | 'pricing' } | null>(null);
+  const [pendingTab, setPendingTab] = useState<'availability' | 'pricing' | null>(null);
 
   useEffect(() => { if (data && !draft) { const n = toDraft(data); setDraft(n); setSavedJson(JSON.stringify(n)); } }, [data, draft]);
   const isDirty = useMemo(() => Boolean(draft && JSON.stringify(draft) !== savedJson), [draft, savedJson]);
+  const blocker = useBlocker({ shouldBlockFn: () => true, disabled: !isDirty, withResolver: true });
 
   const saveMut = useMutation({
     mutationFn: (p: AvailabilityDraft) => apiFetch<AvailabilityData & { message?: string }>('/api/availability', { method: 'PUT', body: JSON.stringify(p) }),
@@ -42,7 +42,7 @@ export function AvailabilityScreen() {
       const n = toDraft(r);
       setDraft(n);
       setSavedJson(JSON.stringify(n));
-      toast.success(tab === 'pricing' ? 'Pricing saved · Your booked calls stay as they are' : (r.message || 'Availability saved'));
+      toast.success(tab === 'pricing' ? 'Pricing saved \u00b7 Your booked calls stay as they are' : (r.message || 'Availability saved'));
     },
     onError: (e) => toast.error(e.message),
   });
@@ -72,11 +72,11 @@ export function AvailabilityScreen() {
   if (!draft) return <div className="mx-auto max-w-265 px-5 py-5 lg:px-10 lg:py-6"><div className="h-8 w-44 animate-pulse rounded-lg bg-muted" /><div className="mt-6 h-80 animate-pulse rounded-2xl bg-muted" /></div>;
 
   const patch = (p: Partial<AvailabilityDraft>) => setDraft((prev) => (prev ? { ...prev, ...p } : prev));
-  const runAction = (a: { type: 'back' } | { type: 'tab'; target: 'availability' | 'pricing' }) => (a.type === 'back' ? navigate({ to: '/bookings' }) : setTab(a.target));
+  const leave = () => { if (blocker.status === 'blocked') blocker.proceed(); else if (pendingTab) setTab(pendingTab); setPendingTab(null); };
 
   return (
     <div className="mx-auto max-w-265 px-5 py-5 pb-10 lg:px-10 lg:py-5 lg:pb-8">
-      <button onClick={() => (isDirty ? setPending({ type: 'back' }) : navigate({ to: '/bookings' }))} className="mb-1 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Bookings</button>
+      <Link to="/bookings" className="mb-1 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" />Bookings</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Availability & pricing</h1>
@@ -88,12 +88,12 @@ export function AvailabilityScreen() {
             <SelectContent>{TIMEZONES.map((tz) => <SelectItem key={tz} value={tz} className="text-xs">{tz}</SelectItem>)}</SelectContent>
           </Select>
           <Button disabled={!isDirty || saveMut.isPending} onClick={() => saveMut.mutate(draft)} className="h-9 px-4 font-semibold">
-            {saveMut.isPending ? 'Saving…' : tab === 'pricing' ? 'Save pricing' : 'Save availability'}
+            {saveMut.isPending ? 'Saving...' : tab === 'pricing' ? 'Save pricing' : 'Save availability'}
           </Button>
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={(t) => { const n = t as 'availability' | 'pricing'; if (n !== tab) isDirty ? setPending({ type: 'tab', target: n }) : setTab(n); }} className="mt-3.5">
+      <Tabs value={tab} onValueChange={(t) => { const n = t as 'availability' | 'pricing'; if (n !== tab) isDirty ? setPendingTab(n) : setTab(n); }} className="mt-3.5">
         <TabsList>
           <TabsTrigger value="availability" className="gap-1.5"><Calendar className="h-3.5 w-3.5" />Availability</TabsTrigger>
           <TabsTrigger value="pricing" className="gap-1.5"><Tag className="h-3.5 w-3.5" />Pricing</TabsTrigger>
@@ -142,11 +142,11 @@ export function AvailabilityScreen() {
               <div className="rounded-xl border border-border bg-card p-3.5">
                 <h3 className="text-[14px] font-semibold">Barter collaborations</h3>
                 <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
-                  Whether brands can offer you a product-exchange deal instead of a paid one — based on your Instagram follower count.
+                  Whether brands can offer you a product-exchange deal instead of a paid one, based on your Instagram follower count.
                 </p>
                 <div className="mt-2 flex items-center gap-1.5 text-[11.5px] font-semibold text-foreground">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
-                  <span>Available to you — under 10,000 Instagram followers</span>
+                  <span>Available to you: under 10,000 Instagram followers</span>
                 </div>
                 <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
                   AI never takes a barter call, even if your AI agent is on. You'll handle those yourself.
@@ -160,13 +160,13 @@ export function AvailabilityScreen() {
         </TabsContent>
       </Tabs>
 
-      {pending && (
+      {(pendingTab || blocker.status === 'blocked') && (
         <UnsavedChangesModal
           currentTab={tab}
           saving={saveMut.isPending}
-          onCancel={() => setPending(null)}
-          onDiscard={() => { setDraft(JSON.parse(savedJson)); const a = pending; setPending(null); runAction(a); }}
-          onSaveAndContinue={async () => { try { const a = pending; await saveMut.mutateAsync(draft); setPending(null); runAction(a); } catch { /* toast handled by mutation */ } }}
+          onCancel={() => { if (blocker.status === 'blocked') blocker.reset(); setPendingTab(null); }}
+          onDiscard={() => { setDraft(JSON.parse(savedJson)); leave(); }}
+          onSaveAndContinue={async () => { try { await saveMut.mutateAsync(draft); leave(); } catch { /* toast handled by mutation */ } }}
         />
       )}
     </div>

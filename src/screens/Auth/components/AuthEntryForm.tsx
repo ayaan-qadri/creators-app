@@ -75,7 +75,7 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
       </div>
 
       <Button type="submit" disabled={busy || !value?.trim()} className="h-10 w-full font-semibold">
-        {continueMut.isPending ? 'Please wait…' : mode === 'email' ? 'Continue with Email' : 'Send Verification Code'}
+        {continueMut.isPending ? 'Please wait...' : mode === 'email' ? 'Continue with Email' : 'Send Verification Code'}
       </Button>
 
       <div className="relative py-1">

@@ -16,7 +16,7 @@ export function BookingRulesCard({ breakMinutes, noticeHours, maxDaysAhead, onCh
   return (
     <Card className="gap-0 p-4 shadow-none">
       <h3 className="text-[14px] font-semibold">Booking rules</h3>
-      <p className="mt-0.5 text-balance text-xs text-muted-foreground">Recommended settings — most creators keep these.</p>
+      <p className="mt-0.5 text-balance text-xs text-muted-foreground">Recommended settings. Most creators keep these.</p>
       <div className="mt-3 space-y-2.5">
         {FIELDS.map(({ key, label, opts }) => (
           <div key={key} className="flex items-center justify-between gap-3 text-[12.5px]">

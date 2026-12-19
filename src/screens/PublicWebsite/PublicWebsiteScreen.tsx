@@ -63,7 +63,7 @@ export function PublicWebsiteScreen() {
     onError: (err) => toast.error(err.message),
   });
 
-  if (isLoading) return <div className="flex min-h-screen items-center justify-center bg-[#fafafa] text-sm text-muted-foreground">Loading creator page…</div>;
+  if (isLoading) return <div className="flex min-h-screen items-center justify-center bg-[#fafafa] text-sm text-muted-foreground">Loading creator page...</div>;
   if (error || !data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#fafafa] px-4 text-center">
@@ -80,8 +80,8 @@ export function PublicWebsiteScreen() {
   const { creator, availability: av } = data;
   const theme = PUBLIC_THEME_MAP[creator.websiteTheme] || PUBLIC_THEME_MAP.minimal;
   const callOpts = [
-    av.videoEnabled && { id: 'video' as const, Icon: Video, label: 'Video Call · 30 min', price: av.videoPrice30 },
-    av.voiceEnabled && { id: 'voice' as const, Icon: Phone, label: 'Voice Call · 15 min', price: av.voicePrice15 },
+    av.videoEnabled && { id: 'video' as const, Icon: Video, label: 'Video Call \u00b7 30 min', price: av.videoPrice30 },
+    av.voiceEnabled && { id: 'voice' as const, Icon: Phone, label: 'Voice Call \u00b7 15 min', price: av.voicePrice15 },
   ].filter(Boolean) as { id: 'video' | 'voice'; Icon: typeof Video; label: string; price: number }[];
   const activeOpt = callOpts.find((o) => o.id === callType) || callOpts[0];
 
@@ -171,13 +171,13 @@ export function PublicWebsiteScreen() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="pub-note" className="text-[11px] opacity-75">What would you like to discuss?</Label>
-                <Textarea id="pub-note" rows={2} {...register('note')} placeholder="Share context so the creator can prepare…" className={`min-h-14 border-current/20 bg-transparent py-2 text-sm ${theme.input}`} />
+                <Textarea id="pub-note" rows={2} {...register('note')} placeholder="Share context so the creator can prepare..." className={`min-h-14 border-current/20 bg-transparent py-2 text-sm ${theme.input}`} />
               </div>
               <Button type="submit" disabled={bookMutation.isPending} className={`h-10 w-full gap-2 font-semibold ${theme.accent}`}>
                 <Calendar className="h-4 w-4" />
-                {bookMutation.isPending ? 'Sending request…' : `Request ${activeOpt?.id === 'video' ? 'Video' : 'Voice'} Call · ${formatInr(activeOpt?.price ?? 0)}`}
+                {bookMutation.isPending ? 'Sending request...' : `Request ${activeOpt?.id === 'video' ? 'Video' : 'Voice'} Call \u00b7 ${formatInr(activeOpt?.price ?? 0)}`}
               </Button>
-              <p className="text-center text-[11px] opacity-75">{av.timezone} · Every request requires creator approval before charging.</p>
+              <p className="text-center text-[11px] opacity-75">{av.timezone} &middot; Every request requires creator approval before charging.</p>
             </form>
           )}
         </div>

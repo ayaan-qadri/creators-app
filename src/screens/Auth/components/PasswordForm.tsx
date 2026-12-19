@@ -9,7 +9,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { IdentifierPill, InlineFieldError, loginSchema, passwordSchema } from '../auth.utils';
+import { IdentifierPill, InlineFieldError, isStrongPassword, loginSchema, passwordSchema } from '../auth.utils';
 
 interface PasswordFormProps {
   mode: 'login' | 'register';
@@ -18,8 +18,6 @@ interface PasswordFormProps {
   onForgot?: () => void;
   onSuccess: (user: User) => void;
 }
-
-const isStrongPassword = (p: string) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
 
 export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: PasswordFormProps) {
   const isLogin = mode === 'login';
@@ -79,7 +77,7 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
         ) : null}
       </div>
       <Button type="submit" disabled={mut.isPending || (isLogin ? !pwd : !strong)} className="h-10 w-full font-semibold">
-        {mut.isPending ? (isLogin ? 'Logging in…' : 'Creating account…') : isLogin ? 'Log In' : 'Create Account'}
+        {mut.isPending ? (isLogin ? 'Logging in...' : 'Creating account...') : isLogin ? 'Log In' : 'Create Account'}
       </Button>
       {isLogin && email === 'aanya@creators.app' && (
         <p className="text-center text-[11px] text-muted-foreground">Demo password: <span className="font-mono font-medium text-foreground">Password123!</span></p>

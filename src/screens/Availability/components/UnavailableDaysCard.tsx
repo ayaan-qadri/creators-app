@@ -38,13 +38,13 @@ function formatSummaryRange(startIso: string, endIso: string) {
   const e = parseIsoDate(endIso);
   const fmt = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const days = Math.round((e.getTime() - s.getTime()) / 86_400_000) + 1;
-  const label = startIso === endIso ? fmt(s) : `${fmt(s)} – ${fmt(e)}`;
-  return `${label} · ${days} day${days > 1 ? 's' : ''} unavailable`;
+  const label = startIso === endIso ? fmt(s) : `${fmt(s)} - ${fmt(e)}`;
+  return `${label} \u00b7 ${days} day${days > 1 ? 's' : ''} unavailable`;
 }
 
 function formatShortBlocked(u: UnavailableDay) {
   const fmt = (iso: string) => parseIsoDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  return u.startDate === u.endDate ? fmt(u.startDate) : `${fmt(u.startDate)}–${fmt(u.endDate)}`;
+  return u.startDate === u.endDate ? fmt(u.startDate) : `${fmt(u.startDate)}-${fmt(u.endDate)}`;
 }
 
 export function UnavailableDaysCard({ items, upcomingBookings = [], busy, onAdd, onDelete }: {
@@ -201,7 +201,7 @@ export function UnavailableDaysCard({ items, upcomingBookings = [], busy, onAdd,
             </div>
             {blockedInMonth.length > 0 && (
               <p className="mt-2.5 border-t border-border pt-2 text-[11px] text-muted-foreground">
-                {blockedInMonth.map((u) => `${formatShortBlocked(u)} is already unavailable (${u.label})`).join(' · ')}
+                {blockedInMonth.map((u) => `${formatShortBlocked(u)} is already unavailable (${u.label})`).join(' \u00b7 ')}
               </p>
             )}
           </div>
@@ -231,13 +231,13 @@ export function UnavailableDaysCard({ items, upcomingBookings = [], busy, onAdd,
                   return (
                     <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-2 text-[11.5px]">
                       <span className="font-semibold text-foreground">{b.clientName}</span>
-                      <span className="text-amber-900/85">{when} · {time} · {b.callType === 'video' ? 'Video' : 'Voice'}</span>
+                      <span className="text-amber-900/85">{when} &middot; {time} &middot; {b.callType === 'video' ? 'Video' : 'Voice'}</span>
                     </li>
                   );
                 })}
               </ul>
               <p className="mt-2 text-[11px] leading-snug text-amber-900/85">
-                These calls stay booked. If you can't make one, cancel it from Upcoming — they'll get your booking link to pick another time.
+                These calls stay booked. If you can't make one, cancel it from Upcoming and they'll get your booking link to pick another time.
               </p>
             </div>
           )}
@@ -245,7 +245,7 @@ export function UnavailableDaysCard({ items, upcomingBookings = [], busy, onAdd,
           <div className="flex items-center justify-end gap-2 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={() => { resetModal(); setOpen(false); }}>Cancel</Button>
             <Button type="button" size="sm" disabled={!startDate || busy} onClick={handleConfirm}>
-              {busy ? 'Adding…' : 'Add unavailable days'}
+              {busy ? 'Adding...' : 'Add unavailable days'}
             </Button>
           </div>
         </DialogContent>

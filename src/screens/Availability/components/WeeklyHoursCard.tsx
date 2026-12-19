@@ -12,7 +12,7 @@ import { TIME_OPTIONS, slotsMatch } from '../availability.utils';
 
 function formatSlotsSummary(d: DayAvailability) {
   if (!d.enabled || !d.slots.length) return 'Unavailable';
-  return d.slots.map((s) => `${formatTime12h(s.start)} – ${formatTime12h(s.end)}`).join(', ');
+  return d.slots.map((s) => `${formatTime12h(s.start)} - ${formatTime12h(s.end)}`).join(', ');
 }
 
 function formatDayList(days: string[]) {
@@ -72,7 +72,7 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
   return (
     <Card className="gap-0 p-4 shadow-none sm:p-5">
       <h2 className="text-[15.5px] font-semibold">Weekly hours</h2>
-      <p className="mt-0.5 text-[12px] text-muted-foreground">Set when you're free. Fans and brands book from these hours — you approve every request.</p>
+      <p className="mt-0.5 text-[12px] text-muted-foreground">Set when you're free. Fans and brands book from these hours, and you approve every request.</p>
       <div className="mt-3 divide-y">
         {weeklyHours.map((d) => {
           const sameDays = weeklyHours.filter((x) => x.day !== d.day && x.enabled === d.enabled && slotsMatch(x.slots, d.slots));
@@ -91,7 +91,7 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
                   <div className="flex flex-wrap items-center gap-2">
                     {d.slots.map((s, i) => (
                       <span key={i} className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium">
-                        {formatTime12h(s.start)} – {formatTime12h(s.end)}
+                        {formatTime12h(s.start)} - {formatTime12h(s.end)}
                         <button type="button" aria-label={`Remove ${d.day} ${formatTime12h(s.start)} to ${formatTime12h(s.end)}`} onClick={() => remove(d.day, i)} className="text-muted-foreground hover:text-destructive">
                           <X className="h-3 w-3" />
                         </button>
@@ -119,7 +119,7 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
                             </div>
                           </SelectContent>
                         </Select>
-                        <span className="text-xs text-muted-foreground">–</span>
+                        <span className="text-xs text-muted-foreground">-</span>
                         <Select value={end} onValueChange={setEnd}>
                           <SelectTrigger className="h-8 w-[104px] bg-background text-xs"><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -166,7 +166,7 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
                   <p className="mt-0.5 text-[11px] text-muted-foreground">{formatSlotsSummary(d)}</p>
                   {sameDays.length > 0 && (
                     <div className="mt-2.5 rounded-lg bg-muted px-2.5 py-2 text-[11px] leading-snug text-muted-foreground">
-                      {formatDayList(sameDays.map((x) => x.day))} already {sameDays.length === 1 ? 'has' : 'have'} these hours — nothing to copy there.
+                      {formatDayList(sameDays.map((x) => x.day))} already {sameDays.length === 1 ? 'has' : 'have'} these hours, so there's nothing to copy.
                     </div>
                   )}
                   <div className="mt-2.5 space-y-1">
@@ -209,7 +209,7 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
       </div>
       <div className="mt-3 flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-[11.5px] text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>Changes to your hours only apply to new bookings — calls already booked won't change. Every request needs your approval, and unanswered requests expire after 48h or 2h before the call.</span>
+        <span>Changes to your hours only apply to new bookings. Calls already booked won't change. Every request needs your approval, and unanswered requests expire after 48h or 2h before the call.</span>
       </div>
     </Card>
   );

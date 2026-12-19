@@ -112,7 +112,7 @@ function bookingsPayload(db: MockDb, creatorId: string): BookingsData {
   const completed = past.filter((b) => b.status === 'completed').reduce((s, b) => s + b.priceInr, 0);
   return {
     stats: { pendingCount: pending.length, upcomingCount: upcoming.length, expectedEarnings: expected, completedEarnings: completed, totalEarnings: expected + completed, responseSlaHours: pending.length ? 4 : 0 },
-    pending, upcoming, past, nextCall: upcoming[0] || null, aiLeads: creatorId === DEMO_ID ? db.aiLeads : [],
+    pending, upcoming, past, nextCall: upcoming.find((b) => new Date(b.scheduledEnd).getTime() > Date.now()) ?? null, aiLeads: creatorId === DEMO_ID ? db.aiLeads : [],
   };
 }
 
@@ -212,7 +212,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   if (pathname === '/api/profile/check-username') {
     const me = authed(db, token), u = (params.get('username') || '').trim().toLowerCase();
-    if (!USERNAME_RE.test(u)) return { available: false, error: 'Use 3–24 characters: letters, numbers, dots, hyphens, or underscores.' } as T;
+    if (!USERNAME_RE.test(u)) return { available: false, error: 'Use 3-24 characters: letters, numbers, dots, hyphens, or underscores.' } as T;
     const taken = db.users.some((x) => x.username.toLowerCase() === u && x.id !== me.id);
     return { available: !taken, error: taken ? 'That username is already taken.' : null } as T;
   }
@@ -258,7 +258,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     if (!row) throw new Error('Booking not found.');
     const action = bkMatch[2];
     if (action === 'restore') {
-      Object.assign(row, { status: 'pending', declineReason: null, declineMessage: null, refunded: false, refundAmount: 0, expiresAt: hrs(new Date(), 24) });
+      Object.assign(row, { status: 'pending', declineReason: null, declineMessage: null, refunded: false, refundAmount: 0 });
       saveDb(db);
       return { restored: row.clientName, ...bookingsPayload(db, me.id) } as T;
     }
@@ -275,7 +275,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     }
     if (action === 'decline') {
       const refund = body.refund ?? true;
-      Object.assign(row, { status: 'declined', declineReason: body.reason || 'Schedule conflict', declineMessage: body.message || null, refunded: refund, refundAmount: refund ? row.priceInr : 0, expiresAt: null });
+      Object.assign(row, { status: 'declined', declineReason: body.reason || 'Schedule conflict', declineMessage: body.message || null, refunded: refund, refundAmount: refund ? row.priceInr : 0 });
       saveDb(db);
       return { declined: row.clientName, refunded: refund, refundAmount: row.refundAmount, ...bookingsPayload(db, me.id) } as T;
     }
@@ -290,7 +290,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (pathname === '/api/availability' && method === 'PUT') {
     const me = authed(db, token), rec = ensureAvail(db, me.id);
     Object.assign(rec, body, { updatedAt: new Date().toISOString() }); saveDb(db);
-    return { saved: true, message: 'Availability saved · Your booked calls stay as they are', ...availPayload(db, me.id) } as T;
+    return { saved: true, message: 'Availability saved \u00b7 Your booked calls stay as they are', ...availPayload(db, me.id) } as T;
   }
   if (pathname === '/api/availability/unavailable-days' && method === 'POST') {
     const me = authed(db, token), rec = ensureAvail(db, me.id);

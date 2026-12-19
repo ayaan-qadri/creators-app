@@ -63,14 +63,14 @@ export function AuthScreen() {
         <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">Launch your link-in-bio booking page in seconds. Set your weekly hours, approve paid fan & brand calls, and let your AI agent negotiate inbound partnerships.</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Button size="lg" className="h-10 px-6 text-sm font-semibold" onClick={() => openEntry()}>Claim your Creators.app page</Button>
-          <Button size="lg" variant="outline" className="h-10 px-5 text-sm font-semibold" disabled={demoMut.isPending} onClick={() => demoMut.mutate()}>{demoMut.isPending ? 'Signing in…' : 'Try Demo Dashboard →'}</Button>
+          <Button size="lg" variant="outline" className="h-10 px-5 text-sm font-semibold" disabled={demoMut.isPending} onClick={() => demoMut.mutate()}>{demoMut.isPending ? 'Signing in...' : 'Try Demo Dashboard \u2192'}</Button>
         </div>
         <div className="mx-auto mt-9 max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/30 text-left">
           <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {[
-              { label: '1:1 Video Calls', value: '₹1,500', sub: '30 min · You approve every request', Icon: Video },
-              { label: '1:1 Voice Calls', value: '₹800', sub: '15 min · Instant calendar sync', Icon: Phone },
-              { label: 'Smart Availability', value: 'Mon–Sat', sub: 'Buffers, notice & blocked days', Icon: Calendar },
+              { label: '1:1 Video Calls', value: '\u20b91,500', sub: '30 min \u00b7 You approve every request', Icon: Video },
+              { label: '1:1 Voice Calls', value: '\u20b9800', sub: '15 min \u00b7 Instant calendar sync', Icon: Phone },
+              { label: 'Smart Availability', value: 'Mon-Sat', sub: 'Buffers, notice & blocked days', Icon: Calendar },
             ].map(({ label, value, sub, Icon }) => (
               <div key={label} className="p-4">
                 <Icon className="mb-2 h-4 w-4 text-muted-foreground" />
@@ -84,7 +84,7 @@ export function AuthScreen() {
         </div>
       </main>
 
-      <Dialog open={open} onOpenChange={(o) => (!onboarding || o) && setOpen(o)}>
+      <Dialog open={open} onOpenChange={(o) => (o || (!onboarding && step !== 'website')) && setOpen(o)}>
         <DialogContent className={step === 'website' ? 'max-w-4xl border-0 bg-transparent p-0 shadow-none sm:max-w-4xl' : 'p-7 sm:max-w-105'} showCloseButton={step !== 'profile' && step !== 'website'}>
           <DialogTitle className="sr-only">Creators.app Authentication</DialogTitle>
           {step === 'website' ? (

@@ -14,9 +14,9 @@ export function DashboardScreen() {
   if (!user) return null;
 
   const cards = [
-    { label: 'Pending booking requests', value: data?.stats.pendingCount ?? 0, to: '/bookings' as const, cta: 'Review requests →' },
-    { label: 'Expected call earnings', value: formatInr(data?.stats.expectedEarnings ?? 0), to: '/wallet' as const, cta: 'View wallet →' },
-    { label: 'Active brand leads', value: data?.aiLeads.length ?? 0, to: '/brands' as const, cta: 'Inspect leads →' },
+    { label: 'Pending booking requests', value: data?.stats.pendingCount ?? 0, to: '/bookings' as const, cta: 'Review requests \u2192' },
+    { label: 'Expected call earnings', value: formatInr(data?.stats.expectedEarnings ?? 0), to: '/wallet' as const, cta: 'View wallet \u2192' },
+    { label: 'Active brand leads', value: data?.aiLeads.length ?? 0, to: '/brands' as const, cta: 'Inspect leads \u2192' },
   ];
 
   return (

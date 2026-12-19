@@ -29,7 +29,7 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
             <div className="min-w-0">
               <div className="truncate text-[15px] font-semibold text-foreground">{booking.clientName}</div>
               <p className="text-xs text-muted-foreground">
-                {booking.clientHandle} · {booking.clientType === 'brand' ? 'Brand' : 'Fan'} since {memberSince}
+                {booking.clientHandle} &middot; {booking.clientType === 'brand' ? 'Brand' : 'Fan'} since {memberSince}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {booking.status === 'pending' ? (
@@ -59,7 +59,7 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
               <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
               <div>
                 <div className="text-[11px] font-medium text-muted-foreground">Call</div>
-                <div className="text-sm font-semibold text-foreground">{booking.callType === 'video' ? 'Video call' : 'Voice call'} · {booking.durationMin} min</div>
+                <div className="text-sm font-semibold text-foreground">{booking.callType === 'video' ? 'Video call' : 'Voice call'} &middot; {booking.durationMin} min</div>
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -69,7 +69,7 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
                 <div className="text-sm font-semibold text-foreground">{formatDateRange(booking.scheduledStart, booking.scheduledEnd)} IST</div>
                 {booking.conflictCount > 0 && (
                   <p className="mt-0.5 text-[11.5px] text-amber-800">
-                    {booking.conflictCount} other request{booking.conflictCount > 1 ? 's' : ''} for this time — the first one you accept gets the slot
+                    {booking.conflictCount} other request{booking.conflictCount > 1 ? 's' : ''} for this time. The first one you accept gets the slot
                   </p>
                 )}
               </div>
@@ -98,14 +98,14 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
             <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950">
               <div className="font-semibold uppercase tracking-wide text-amber-900">Outcome</div>
               {booking.declineReason && <p><span className="font-medium">Reason:</span> {booking.declineReason}</p>}
-              {booking.declineMessage && <p className="text-amber-900/90">“{booking.declineMessage}”</p>}
+              {booking.declineMessage && <p className="text-amber-900/90">"{booking.declineMessage}"</p>}
             </div>
           )}
 
           {booking.note && (
             <div className="border-t border-border pt-4">
               <div className="mb-1.5 text-[11px] font-medium text-muted-foreground">Message from {firstName}</div>
-              <p className="rounded-xl bg-muted/50 p-3.5 text-sm leading-relaxed text-foreground">“{booking.note}”</p>
+              <p className="rounded-xl bg-muted/50 p-3.5 text-sm leading-relaxed text-foreground">"{booking.note}"</p>
             </div>
           )}
         </div>

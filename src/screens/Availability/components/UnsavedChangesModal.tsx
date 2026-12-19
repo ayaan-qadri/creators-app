@@ -20,7 +20,7 @@ export function UnsavedChangesModal({ currentTab, saving, onCancel, onDiscard, o
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-2.5">
             <Button variant="outline" disabled={saving} onClick={onDiscard}>Discard</Button>
-            <Button disabled={saving} onClick={onSaveAndContinue}>{saving ? 'Saving…' : 'Save and leave'}</Button>
+            <Button disabled={saving} onClick={onSaveAndContinue}>{saving ? 'Saving...' : 'Save and leave'}</Button>
           </div>
           <Button type="button" variant="ghost" size="xs" disabled={saving} onClick={onCancel} className="w-full text-xs text-muted-foreground hover:text-foreground">
             Keep editing

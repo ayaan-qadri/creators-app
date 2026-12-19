@@ -236,11 +236,11 @@ export function AppShell() {
               )}
               <p className="mt-0.5 text-[13px] font-semibold leading-snug text-foreground">
                 {previewMode === 'live'
-                  ? `${nextCall.clientName.split(' ')[0]} is waiting — your call has started`
+                  ? `${nextCall.clientName.split(' ')[0]} is waiting. Your call has started`
                   : `Your call with ${nextCall.clientName.split(' ')[0]} is coming up`}
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                {nextCall.clientName} · {nextCall.callType === 'video' ? 'Video' : 'Voice'} · {nextCall.durationMin} min
+                {nextCall.clientName} &middot; {nextCall.callType === 'video' ? 'Video' : 'Voice'} &middot; {nextCall.durationMin} min
               </p>
             </div>
           </div>

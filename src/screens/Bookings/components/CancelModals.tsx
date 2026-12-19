@@ -19,7 +19,7 @@ export function ConfirmCancelModal({ mode, booking, upcomingCount, expectedEarni
         </DialogHeader>
         <DialogFooter className="mt-2">
           <Button variant="outline" onClick={onClose}>{mode === 'all' ? 'Keep calls' : 'Keep call'}</Button>
-          <Button disabled={busy} onClick={onConfirm} className="bg-destructive text-white hover:bg-destructive/90">{busy ? 'Cancelling…' : mode === 'all' ? 'Cancel all calls' : 'Cancel & refund'}</Button>
+          <Button disabled={busy} onClick={onConfirm} className="bg-destructive text-white hover:bg-destructive/90">{busy ? 'Cancelling...' : mode === 'all' ? 'Cancel all calls' : 'Cancel & refund'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

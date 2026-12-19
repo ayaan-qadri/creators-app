@@ -64,7 +64,7 @@ export function CropPhotoModal({ imageSrc, onClose }: { imageSrc: string; onClos
         <div className="mt-4 flex gap-2.5">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
           <Button disabled={uploadMut.isPending} onClick={() => uploadMut.mutate()} className="flex-1 gap-1.5">
-            <Upload className="h-3.5 w-3.5" />{uploadMut.isPending ? 'Uploading…' : 'Save Photo'}
+            <Upload className="h-3.5 w-3.5" />{uploadMut.isPending ? 'Uploading...' : 'Save Photo'}
           </Button>
         </div>
       </DialogContent>

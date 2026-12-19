@@ -69,7 +69,7 @@ export function OtpVerifyForm({ identifier, initialDevOtp, onEditIdentifier, onV
         </InputOTP>
         <InlineFieldError message={verifyMut.error?.message} />
       </div>
-      <Button type="submit" disabled={verifyMut.isPending || code.length !== 6} className="h-10 w-full font-semibold">{verifyMut.isPending ? 'Verifying…' : 'Verify'}</Button>
+      <Button type="submit" disabled={verifyMut.isPending || code.length !== 6} className="h-10 w-full font-semibold">{verifyMut.isPending ? 'Verifying...' : 'Verify'}</Button>
       <div className="text-center text-xs text-muted-foreground">
         {timer > 0 ? <span>Didn't get a code? Resend in 00:{String(timer).padStart(2, '0')}</span> : <Button type="button" variant="link" size="xs" onClick={() => resendMut.mutate()} className="text-xs font-semibold">Resend code</Button>}
       </div>

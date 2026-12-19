@@ -156,7 +156,7 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void 
           <div className="flex items-center justify-between pt-0.5 text-[11px]">
             <span className="text-muted-foreground">creators.app/{raw || 'username'}</span>
             {checkQ.isFetching ? (
-              <span className="text-muted-foreground">Checking…</span>
+              <span className="text-muted-foreground">Checking...</span>
             ) : checkQ.data?.available ? (
               <span className="inline-flex items-center gap-1 font-medium text-emerald-700"><Check className="h-3 w-3" /> Available</span>
             ) : null}
@@ -164,7 +164,7 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void 
         </div>
 
         <Button type="submit" disabled={saveMut.isPending || taken} className="h-10 w-full font-semibold">
-          {saveMut.isPending ? 'Saving…' : 'Continue'}
+          {saveMut.isPending ? 'Saving...' : 'Continue'}
         </Button>
       </form>
       {cropSrc && <CropPhotoModal imageSrc={cropSrc} onClose={() => setCropSrc(null)} />}

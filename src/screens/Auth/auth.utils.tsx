@@ -25,6 +25,8 @@ export const WEBSITE_THEMES: { id: User['websiteTheme']; label: string; bg: stri
   { id: 'ocean', label: 'Slate Mist', bg: 'bg-[#eef3f8]', text: 'text-[#162436]', chip: 'bg-[#162436]/8' },
 ];
 
+export const isStrongPassword = (p: string) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+
 export const passwordSchema = z.object({
   password: z
     .string()
@@ -37,7 +39,7 @@ export const loginSchema = z.object({ password: z.string().min(1, 'Please enter 
 export const profileSchema = z.object({
   firstName: z.string().trim().min(1, 'First name is required.').max(50),
   lastName: z.string().trim().min(1, 'Last name is required.').max(50),
-  username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,24}$/, 'Use 3–24 chars: letters, numbers, dots, hyphens, or underscores.'),
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,24}$/, 'Use 3-24 chars: letters, numbers, dots, hyphens, or underscores.'),
 });
 export const websiteSchema = z.object({
   websiteAccent: z.enum(['purple', 'charcoal', 'orange', 'red']),
