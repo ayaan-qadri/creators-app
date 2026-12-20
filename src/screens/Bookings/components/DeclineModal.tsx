@@ -23,7 +23,7 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="gap-4 p-5 sm:max-w-[460px]">
+      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="sm:max-w-[460px]">
         <DialogHeader className="gap-1">
           <DialogTitle>Decline {firstName}'s request?</DialogTitle>
           <DialogDescription className="text-xs">
@@ -31,7 +31,7 @@ export function DeclineModal({ booking, busy, onClose, onConfirm }: {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onConfirm)} className="space-y-4">
+        <form onSubmit={handleSubmit(onConfirm)} className="space-y-3">
           <div>
             <Label className="mb-2 block text-xs font-semibold">Reason</Label>
             <div className="flex flex-wrap gap-1.5">

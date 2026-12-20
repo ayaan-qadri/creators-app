@@ -14,10 +14,10 @@ export function BookingRulesCard({ breakMinutes, noticeHours, maxDaysAhead, onCh
 }) {
   const vals = { breakMinutes, noticeHours, maxDaysAhead };
   return (
-    <Card className="gap-0 p-4 shadow-none">
+    <Card className="gap-0 p-4 shadow-none lg:py-3">
       <h3 className="text-[14px] font-semibold">Booking rules</h3>
       <p className="mt-0.5 text-balance text-xs text-muted-foreground">Recommended settings. Most creators keep these.</p>
-      <div className="mt-3 space-y-2.5">
+      <div className="mt-3 lg:mt-2 space-y-2.5">
         {FIELDS.map(({ key, label, opts }) => (
           <div key={key} className="flex items-center justify-between gap-3 text-[12.5px]">
             <span className="whitespace-nowrap text-foreground/85">{label}</span>
@@ -28,7 +28,7 @@ export function BookingRulesCard({ breakMinutes, noticeHours, maxDaysAhead, onCh
           </div>
         ))}
       </div>
-      <Button variant="link" size="xs" onClick={onReset} className="mt-3 h-auto self-start px-0 text-[12px] font-semibold">Reset to recommended</Button>
+      <Button variant="link" size="xs" onClick={onReset} className="mt-3 lg:mt-2 h-auto self-start px-0 text-[12px] font-semibold">Reset to recommended</Button>
     </Card>
   );
 }

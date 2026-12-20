@@ -83,7 +83,7 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void 
           }
           if (!taken) saveMut.mutate(v);
         })}
-        className="space-y-4"
+        className="space-y-3"
       >
         <div className="text-center">
           <h2 className="text-[20px] font-semibold">Complete your profile</h2>

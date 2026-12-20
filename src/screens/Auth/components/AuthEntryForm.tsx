@@ -43,9 +43,9 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
   const fieldError = continueMut.error?.message || errors.value?.message;
 
   return (
-    <form noValidate onSubmit={handleSubmit((v) => continueMut.mutate(v.value.trim()))} className="space-y-4">
-      <div className="mb-5 flex flex-col items-center text-center">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted ring-1 ring-border">
+    <form noValidate onSubmit={handleSubmit((v) => continueMut.mutate(v.value.trim()))} className="space-y-3">
+      <div className="mb-3 flex flex-col items-center text-center">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted ring-1 ring-border">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">C</div>
         </div>
         <h2 className="text-[20px] font-semibold tracking-tight">Welcome to Creators.app</h2>

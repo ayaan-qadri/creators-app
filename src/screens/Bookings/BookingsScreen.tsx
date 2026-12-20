@@ -6,7 +6,7 @@ import { ArrowUpRight, Briefcase, Calendar, CalendarCheck, ChevronRight, Clock, 
 import { apiFetch } from '@/lib/api';
 import { formatCountdown, formatDateRange, formatInr, formatTimeWindow, getDayBadge, getHoursUntil, getInitials } from '@/lib/format';
 import { useAuthStore } from '@/store/useAuthStore';
-import { useCallAlertStore } from '@/store/useCallAlertStore';
+import { useCallAlertStore, JOIN_WINDOW, MINUTE } from '@/store/useCallAlertStore';
 import type { Booking, BookingsData } from '@/types';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -14,11 +14,12 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { ActiveCallRoom, CallPreviewMode, DeclineFormValues } from './bookings.utils';
+import type { DeclineFormValues } from './bookings.utils';
+import { BookingSummary } from './components/BookingSummary';
 import { BookingDetailsDrawer } from './components/BookingDetailsDrawer';
 import { DeclineModal } from './components/DeclineModal';
 import { NextCallCard } from './components/NextCallCard';
-import { CallRoomModal } from './components/CallRoomModal';
+import { useJoinCall } from '@/components/CallNotifications';
 import { AiLeadsModal } from './components/AiLeadsModal';
 import { ConfirmCancelModal } from './components/CancelModals';
 
@@ -51,8 +52,7 @@ export function BookingsScreen() {
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const [cancelAllOpen, setCancelAllOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  const previewMode = useCallAlertStore((st) => st.previewMode);
-  const [callRoom, setCallRoom] = useState<ActiveCallRoom | null>(null);
+  const { preview, now } = useCallAlertStore();
 
   const { data, isLoading, isError, error, refetch } = useQuery({ queryKey: ['bookings'], queryFn: () => apiFetch<BookingsData>('/api/bookings') });
 
@@ -99,18 +99,15 @@ export function BookingsScreen() {
     onSuccess: (r) => update(r, `Cancelled ${r.cancelledCount} upcoming calls \u00b7 ${formatInr(r.totalRefunded)} refunded`, 'info'),
     onError: (e) => toast.error(e.message),
   });
-  const joinMut = useMutation({
-    mutationFn: (id: string) => apiFetch<ActiveCallRoom>(`/api/bookings/${id}/join`, { method: 'POST' }),
-    onSuccess: setCallRoom,
-    onError: (e) => toast.error(e.message),
-  });
+  const joinMut = useJoinCall();
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-265 px-5 py-5 lg:px-10 lg:py-6">
+      <div>
         <div className="h-7 w-36 animate-pulse rounded-lg bg-muted" />
         <div className="mt-2 h-4 w-64 animate-pulse rounded bg-muted" />
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_300px]">
+        <BookingSummary />
+        <div className="dashboard-grid mt-3">
           <div className="h-64 animate-pulse rounded-xl bg-muted" />
           <div className="h-56 animate-pulse rounded-2xl bg-muted" />
         </div>
@@ -120,8 +117,8 @@ export function BookingsScreen() {
 
   if (isError || !data) {
     return (
-      <div className="mx-auto max-w-265 px-5 py-12 sm:px-6 lg:px-10">
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
+      <div className="m-auto w-full max-w-md">
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-center">
           <p className="text-sm font-semibold text-foreground">Couldn't load bookings</p>
           <p className="mt-1 text-xs text-muted-foreground">{error?.message || 'Please check your connection and try again.'}</p>
           <Button variant="outline" size="sm" onClick={() => refetch()} className="mt-4">Retry</Button>
@@ -132,17 +129,19 @@ export function BookingsScreen() {
 
   if (!introDismissed && !data.pending.length && !data.upcoming.length && !data.past.length) {
     return (
-      <div className="mx-auto max-w-265 px-5 py-5 lg:px-10 lg:py-6">
-        <div className="mb-5">
+      <div>
+        <div className="mb-3">
           <h1 className="text-2xl font-bold tracking-tight">Bookings</h1>
           <p className="mt-0.5 text-[13px] text-muted-foreground">Get booked for 1:1 calls by fans and brands.</p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl bg-primary p-7 text-primary-foreground sm:p-10">
+        <BookingSummary data={data} />
+
+        <div className="relative mt-3 overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground sm:p-5">
           <div className="pointer-events-none absolute -right-16 top-1/2 hidden h-72 w-72 -translate-y-1/2 rounded-full border border-white/10 md:block" />
           <div className="pointer-events-none absolute -right-4 top-1/2 hidden h-52 w-52 -translate-y-1/2 rounded-full border border-white/10 md:block" />
 
-          <div className="relative grid items-center gap-8 md:grid-cols-[1.2fr_0.8fr]">
+          <div className="relative grid items-center gap-5 md:grid-cols-[1.2fr_0.8fr]">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/65">Bookings &middot; 1:1 Calls</div>
               <h2 className="mt-3 text-balance text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
@@ -151,7 +150,7 @@ export function BookingsScreen() {
               <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
                 Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices, and approve every request.
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Button onClick={() => navigate({ to: '/availability' })} className="h-10 gap-1.5 bg-background px-5 font-semibold text-foreground hover:bg-background/90">
                   Set up bookings <ArrowUpRight className="h-4 w-4" />
                 </Button>
@@ -184,7 +183,7 @@ export function BookingsScreen() {
           </div>
         </div>
 
-        <div className="mt-7">
+        <div className="mt-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Get started &middot; 2 steps &middot; 2 is optional
@@ -192,7 +191,7 @@ export function BookingsScreen() {
             <span className="text-xs font-medium text-muted-foreground">0 of 2 done</span>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="gap-0 p-5 shadow-none">
+            <Card className="gap-0 p-3 shadow-none">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">1</span>
               <h3 className="mt-3 text-sm font-semibold">Set your hours &amp; prices</h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -202,7 +201,7 @@ export function BookingsScreen() {
                 <CalendarCheck className="h-3.5 w-3.5" />Set hours &amp; prices
               </Button>
             </Card>
-            <Card className="gap-0 p-5 shadow-none">
+            <Card className="gap-0 p-3 shadow-none">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">2</span>
               <div className="mt-3 flex items-center gap-2">
                 <h3 className="text-sm font-semibold">Let AI take brand calls</h3>
@@ -218,13 +217,16 @@ export function BookingsScreen() {
     );
   }
 
-  const next = data.nextCall;
+  const next = data.upcoming.find(b => Date.parse(b.scheduledEnd) > now);
+  const current = preview && preview.id === next?.id && Date.parse(preview.scheduledEnd) > now ? preview : next;
+  const joinBooking = (b: Booking) => joinMut.mutate(b.id === current?.id ? current : b);
+  const minutes = current ? Math.ceil((Date.parse(current.scheduledStart) - now) / MINUTE) : Infinity;
 
   const renderRequestRow = (b: Booking, showSlotTime: boolean) => {
     const hrs = getHoursUntil(b.expiresAt);
     const isUrgent = hrs > 0 && hrs <= 24;
     return (
-      <div key={b.id} className="flex flex-col gap-3 p-4 transition-colors hover:bg-muted/25 sm:flex-row sm:items-center sm:justify-between">
+      <div key={b.id} className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/25 sm:flex-row sm:items-center sm:justify-between">
         <button type="button" onClick={() => setSelected(b)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
           <Avatar className="mt-0.5 size-9 shrink-0">
             <AvatarFallback className="text-xs font-semibold">{getInitials(b.clientName)}</AvatarFallback>
@@ -269,7 +271,7 @@ export function BookingsScreen() {
   };
 
   return (
-    <div className="mx-auto max-w-265 px-5 py-5 lg:px-10 lg:py-6">
+    <div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -287,7 +289,9 @@ export function BookingsScreen() {
         </Button>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_296px]">
+      <BookingSummary data={data} />
+
+      <div className="dashboard-grid mt-3">
         <div className="min-w-0">
           <Tabs value={activeTab} onValueChange={(v) => setTab(v as BookingsTab)}>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border">
@@ -312,9 +316,9 @@ export function BookingsScreen() {
               )}
             </div>
 
-            <TabsContent value="requests" className="mt-4 space-y-3">
+            <TabsContent value="requests" className="mt-1 space-y-2">
               {!groupedPending.length ? (
-                <div className="rounded-xl border border-dashed bg-muted/30 px-5 py-10 text-center">
+                <div className="rounded-xl border border-dashed bg-muted/30 px-3 py-4 text-center">
                   <p className="text-sm font-medium">You're all caught up</p>
                   <p className="mt-1 text-xs text-muted-foreground">New 1:1 call requests will show up here for approval.</p>
                   {user && (
@@ -327,7 +331,7 @@ export function BookingsScreen() {
                 groupedPending.map((group) =>
                   group.items.length > 1 ? (
                     <Card key={group.key} className="gap-0 overflow-hidden py-0 shadow-none">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-amber-50/70 px-4 py-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-amber-50/70 px-3 py-2 text-xs">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
                           <Calendar className="h-3.5 w-3.5 text-amber-700" />
                           {formatDateRange(group.scheduledStart, group.scheduledEnd)}
@@ -347,9 +351,9 @@ export function BookingsScreen() {
               )}
             </TabsContent>
 
-            <TabsContent value="upcoming" className="mt-4">
+            <TabsContent value="upcoming" className="mt-1">
               {!data.upcoming.length ? (
-                <div className="rounded-xl border border-dashed bg-muted/30 py-10 text-center text-xs text-muted-foreground">
+                <div className="rounded-xl border border-dashed bg-muted/30 py-4 text-center text-xs text-muted-foreground">
                   No upcoming calls scheduled.
                 </div>
               ) : (
@@ -358,7 +362,7 @@ export function BookingsScreen() {
                     {data.upcoming.map((b, idx) => {
                       const badge = getDayBadge(b.scheduledStart);
                       return (
-                        <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                        <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
                           <div className="flex min-w-0 items-center gap-3.5">
                             <div className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border leading-none ${badge.isToday || idx === 0 ? 'border-primary bg-primary text-primary-foreground' : 'bg-muted/40'}`}>
                               <span className="text-[8.5px] font-semibold tracking-wider opacity-80">{badge.top}</span>
@@ -375,27 +379,27 @@ export function BookingsScreen() {
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
-                            {idx === 0 && previewMode === 'live' ? (
+                            {b.id === current?.id && minutes <= 0 ? (
                               <>
                                 <Badge className="gap-1.5 bg-red-50 text-[11px] font-semibold text-red-700 hover:bg-red-50">
                                   <span className="h-1.5 w-1.5 rounded-full bg-red-600" />Live
                                 </Badge>
-                                <Button size="sm" onClick={() => joinMut.mutate(b.id)} className="gap-1.5 bg-destructive text-white hover:bg-destructive/90">
+                                <Button size="sm" onClick={() => joinBooking(b)} className="gap-1.5 bg-destructive text-white hover:bg-destructive/90">
                                   <Video className="h-3.5 w-3.5" />Join now
                                 </Button>
                               </>
-                            ) : idx === 0 && previewMode === 'soon' ? (
+                            ) : b.id === current?.id && minutes <= JOIN_WINDOW / MINUTE ? (
                               <>
                                 <Badge className="gap-1.5 bg-emerald-50 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />Starts in 8 min
+                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />Starts in {minutes} min
                                 </Badge>
-                                <Button size="sm" onClick={() => joinMut.mutate(b.id)} className="gap-1.5">
+                                <Button size="sm" onClick={() => joinBooking(b)} className="gap-1.5">
                                   <Video className="h-3.5 w-3.5" />Join
                                 </Button>
                               </>
                             ) : (
                               <>
-                                {idx === 0 && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex"><Clock className="h-3 w-3" />{formatCountdown(b.scheduledStart)}</span>}
+                                {b.id === next?.id && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex"><Clock className="h-3 w-3" />{formatCountdown(b.scheduledStart)}</span>}
                                 <Button variant="outline" size="sm" onClick={() => setSelected(b)}>Details</Button>
                               </>
                             )}
@@ -403,7 +407,7 @@ export function BookingsScreen() {
                               <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="More actions"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-48">
                                 <DropdownMenuItem className="whitespace-nowrap" onClick={() => { navigator.clipboard?.writeText(`https://meet.creators.app/${b.id}`); toast.success('Call link copied!'); }}><Copy className="h-3.5 w-3.5" />Copy call link</DropdownMenuItem>
-                                <DropdownMenuItem className="whitespace-nowrap" onClick={() => joinMut.mutate(b.id)}><Video className="h-3.5 w-3.5" />Open call room</DropdownMenuItem>
+                                <DropdownMenuItem className="whitespace-nowrap" onClick={() => joinBooking(b)}><Video className="h-3.5 w-3.5" />Open call room</DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem variant="destructive" className="whitespace-nowrap" onClick={() => setCancelTarget(b)}><X className="h-3.5 w-3.5" />Cancel call</DropdownMenuItem>
                               </DropdownMenuContent>
@@ -422,15 +426,15 @@ export function BookingsScreen() {
               )}
             </TabsContent>
 
-            <TabsContent value="past" className="mt-4">
+            <TabsContent value="past" className="mt-1">
               {!data.past.length ? (
-                <div className="rounded-xl border border-dashed bg-muted/30 py-10 text-center text-xs text-muted-foreground">
+                <div className="rounded-xl border border-dashed bg-muted/30 py-4 text-center text-xs text-muted-foreground">
                   No past calls yet.
                 </div>
               ) : (
                 <Card className="divide-y gap-0 py-0 shadow-none">
                   {data.past.map((b) => (
-                    <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
                       <div className="flex min-w-0 items-center gap-3">
                         <Avatar className="size-9 shrink-0"><AvatarFallback className="text-xs font-semibold">{getInitials(b.clientName)}</AvatarFallback></Avatar>
                         <div className="min-w-0">
@@ -454,10 +458,10 @@ export function BookingsScreen() {
           </Tabs>
         </div>
 
-        <div className="order-first space-y-3 lg:order-none lg:sticky lg:top-6 lg:self-start">
-          {next && <NextCallCard booking={next} previewMode={previewMode} busy={joinMut.isPending} onJoin={(b) => joinMut.mutate(b.id)} />}
+        <div className="order-first space-y-3 lg:order-none lg:sticky lg:top-3 lg:self-start">
+          {current && <NextCallCard booking={current} now={now} busy={joinMut.isPending} onJoin={() => joinMut.mutate(current)} />}
           {data.aiLeads.length > 0 && (
-            <Card onClick={() => setAiOpen(true)} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setAiOpen(true))} className="cursor-pointer gap-1.5 p-4 shadow-none transition-colors hover:border-foreground/25">
+            <Card onClick={() => setAiOpen(true)} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setAiOpen(true))} className="cursor-pointer gap-1.5 p-3 shadow-none transition-colors hover:border-foreground/25">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Briefcase className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -476,12 +480,11 @@ export function BookingsScreen() {
         </div>
       </div>
 
-      {selected && <BookingDetailsDrawer booking={selected} busy={acceptMut.isPending} onClose={() => setSelected(null)} onAccept={(b) => acceptMut.mutate(b.id)} onDecline={(b) => { setSelected(null); setDeclineTarget(b); }} onCancel={(b) => setCancelTarget(b)} onJoin={(b) => { setSelected(null); joinMut.mutate(b.id); }} />}
+      {selected && <BookingDetailsDrawer booking={selected} busy={acceptMut.isPending} onClose={() => setSelected(null)} onAccept={(b) => acceptMut.mutate(b.id)} onDecline={(b) => { setSelected(null); setDeclineTarget(b); }} onCancel={(b) => setCancelTarget(b)} onJoin={(b) => { setSelected(null); joinBooking(b); }} />}
       {declineTarget && <DeclineModal booking={declineTarget} busy={declineMut.isPending} onClose={() => setDeclineTarget(null)} onConfirm={(values) => declineMut.mutate({ id: declineTarget.id, values })} />}
       {cancelTarget && <ConfirmCancelModal mode="single" booking={cancelTarget} upcomingCount={data.upcoming.length} expectedEarnings={data.stats.expectedEarnings} busy={cancelMut.isPending} onClose={() => setCancelTarget(null)} onConfirm={() => cancelMut.mutate(cancelTarget.id)} />}
       {cancelAllOpen && <ConfirmCancelModal mode="all" upcomingCount={data.upcoming.length} expectedEarnings={data.stats.expectedEarnings} busy={cancelAllMut.isPending} onClose={() => setCancelAllOpen(false)} onConfirm={() => cancelAllMut.mutate()} />}
       {aiOpen && <AiLeadsModal leads={data.aiLeads} onClose={() => setAiOpen(false)} />}
-      {callRoom && <CallRoomModal room={callRoom} onLeave={() => { setCallRoom(null); toast.info('Call ended'); }} />}
     </div>
   );
 }

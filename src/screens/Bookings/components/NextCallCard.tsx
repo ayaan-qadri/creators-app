@@ -1,27 +1,22 @@
-import type { Booking } from '@/types';
+import { JOIN_WINDOW, MINUTE, type Call } from '@/store/useCallAlertStore';
 import { formatCountdown, formatDayLabel, getInitials } from '@/lib/format';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import type { CallPreviewMode } from '../bookings.utils';
 
-export function NextCallCard({ booking, previewMode, busy, onJoin }: {
-  booking: Booking; previewMode: CallPreviewMode; busy: boolean; onJoin: (b: Booking) => void;
+
+export function NextCallCard({ booking, now, busy, onJoin }: {
+  booking: Call; now: number; busy: boolean; onJoin: () => void;
 }) {
-  const msToStart = new Date(booking.scheduledStart).getTime() - Date.now();
-  const open = previewMode !== 'normal' || msToStart <= 600_000;
-  const live = previewMode === 'live' || (previewMode === 'normal' && msToStart <= 0);
+  const msToStart = new Date(booking.scheduledStart).getTime() - now;
+  const open = msToStart <= JOIN_WINDOW;
+  const live = msToStart <= 0;
   const firstName = booking.clientName.split(' ')[0];
-  const opensAt = new Date(new Date(booking.scheduledStart).getTime() - 600_000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-  const topRightLabel = previewMode === 'live'
-    ? 'Started 2 min ago'
-    : previewMode === 'soon'
-      ? 'in 8 min'
-      : live
-        ? `Started ${Math.round(-msToStart / 60_000)} min ago`
-        : formatCountdown(booking.scheduledStart);
+  const opensAt = new Date(new Date(booking.scheduledStart).getTime() - JOIN_WINDOW).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const topRightLabel = live ? `Started ${Math.floor(-msToStart / MINUTE)} min ago`
+    : open ? `in ${Math.ceil(msToStart / MINUTE)} min` : formatCountdown(booking.scheduledStart);
 
   return (
-    <div className="rounded-2xl bg-primary p-4 text-primary-foreground">
+    <div className="rounded-2xl bg-primary p-3 text-primary-foreground">
       <div className="flex items-center justify-between text-[11px] font-medium">
         {live ? (
           <span className="inline-flex items-center gap-1.5 text-red-400">
@@ -42,8 +37,8 @@ export function NextCallCard({ booking, previewMode, busy, onJoin }: {
       </div>
       <Button
         disabled={!open || busy}
-        onClick={() => onJoin(booking)}
-        className={`mt-4 h-9 w-full font-semibold ${
+        onClick={onJoin}
+        className={`mt-3 h-9 w-full font-semibold ${
           live
             ? 'bg-destructive text-white hover:bg-destructive/90'
             : open

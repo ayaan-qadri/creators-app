@@ -126,10 +126,10 @@ export function UnavailableDaysCard({ items, upcomingBookings = [], busy, onAdd,
   };
 
   return (
-    <Card className="gap-0 p-4 shadow-none">
+    <Card className="gap-0 p-4 shadow-none lg:py-3">
       <h3 className="text-[14px] font-semibold">Unavailable days</h3>
       <p className="mt-0.5 text-[11.5px] text-muted-foreground">No one can book you on these days.</p>
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 lg:mt-2 space-y-2">
         {!items.length ? <p className="text-xs text-muted-foreground">No blocked dates yet.</p> : items.map((u) => {
           const fmt = formatUnavailableRange(u.startDate, u.endDate);
           return (
@@ -149,10 +149,10 @@ export function UnavailableDaysCard({ items, upcomingBookings = [], busy, onAdd,
           );
         })}
       </div>
-      <Button variant="outline" size="sm" onClick={() => { resetModal(); setOpen(true); }} className="mt-3 h-8 w-full text-[12.5px] font-semibold">Add unavailable days</Button>
+      <Button variant="outline" size="sm" onClick={() => { resetModal(); setOpen(true); }} className="mt-3 lg:mt-2 h-8 w-full text-[12.5px] font-semibold">Add unavailable days</Button>
 
       <Dialog open={open} onOpenChange={(o) => { if (!o) resetModal(); setOpen(o); }}>
-        <DialogContent className="gap-3 p-5 sm:max-w-[400px]">
+        <DialogContent className="sm:max-w-[400px]">
           <DialogHeader className="gap-1">
             <DialogTitle>Add unavailable days</DialogTitle>
             <DialogDescription className="text-xs">Pick the days you're not available. No one can book you on these days.</DialogDescription>

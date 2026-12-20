@@ -29,7 +29,7 @@ export function CropPhotoModal({ imageSrc, onClose }: { imageSrc: string; onClos
   if (uploadMut.isError) {
     return (
       <Dialog open onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="gap-4 p-5 sm:max-w-sm" showCloseButton={false}>
+        <DialogContent className="sm:max-w-sm" showCloseButton={false}>
           <DialogHeader className="items-center text-center">
             <DialogTitle>Upload failed</DialogTitle>
             <DialogDescription className="text-xs">Check your connection and try again.</DialogDescription>
@@ -61,7 +61,7 @@ export function CropPhotoModal({ imageSrc, onClose }: { imageSrc: string; onClos
           <Slider min={1} max={2.2} step={0.05} value={[zoom]} onValueChange={([v]) => setZoom(v)} className="flex-1" />
           <ZoomIn className="h-4 w-4 text-muted-foreground" />
         </div>
-        <div className="mt-4 flex gap-2.5">
+        <div className="mt-3 flex gap-2.5">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
           <Button disabled={uploadMut.isPending} onClick={() => uploadMut.mutate()} className="flex-1 gap-1.5">
             <Upload className="h-3.5 w-3.5" />{uploadMut.isPending ? 'Uploading...' : 'Save Photo'}

@@ -1,3 +1,4 @@
+import { DemoPanel } from '@/components/DemoPanel';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -63,13 +64,13 @@ export function PublicWebsiteScreen() {
     onError: (err) => toast.error(err.message),
   });
 
-  if (isLoading) return <div className="flex min-h-screen items-center justify-center bg-[#fafafa] text-sm text-muted-foreground">Loading creator page...</div>;
+  if (isLoading) return <div className="flex min-h-dvh items-center justify-center bg-[#fafafa] text-sm text-muted-foreground">Loading creator page...</div>;
   if (error || !data) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#fafafa] px-4 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#fafafa] px-4 text-center">
         <h1 className="text-xl font-bold">Creator page not found</h1>
         <p className="mt-1 text-xs text-muted-foreground">{error?.message || 'Check the link or try again.'}</p>
-        <div className="mt-5 flex items-center gap-3">
+        <div className="mt-3 flex items-center gap-3">
           <Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button>
           <Button asChild size="sm"><Link to={currentUser ? '/bookings' : '/auth'}>Return to Creators.app</Link></Button>
         </div>
@@ -86,20 +87,21 @@ export function PublicWebsiteScreen() {
   const activeOpt = callOpts.find((o) => o.id === callType) || callOpts[0];
 
   return (
-    <div className={`flex min-h-screen flex-col items-center justify-center px-4 py-4 transition sm:py-6 ${theme.page}`}>
-      <div className="w-full max-w-xl">
+    <div className={`flex min-h-dvh flex-col items-center justify-center px-3 py-2 transition sm:py-3 ${theme.page}`}>
+      <div className="w-full max-w-2xl">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {currentUser ? (
             <Link to="/bookings" className="inline-flex items-center gap-1.5 text-xs font-medium opacity-80 hover:opacity-100"><ArrowLeft className="h-3.5 w-3.5" />Back to dashboard</Link>
           ) : (
             <Link to="/auth" className="text-xs font-semibold opacity-80 hover:opacity-100">Creators.app</Link>
           )}
+          {currentUser?.profileCompleted && <DemoPanel />}
           <Button variant="outline" size="sm" onClick={() => { navigator.clipboard?.writeText(window.location.href); toast.success('Public booking link copied!'); }} className="gap-1.5 border-current/20 bg-transparent text-xs opacity-80 hover:bg-current/5 hover:opacity-100">
             <Copy className="h-3 w-3" />creators.app/{creator.username}
           </Button>
         </div>
 
-        <div className={`rounded-2xl border p-5 shadow-sm sm:p-6 ${theme.card}`}>
+        <div className={`rounded-2xl border p-3 shadow-sm sm:p-4 ${theme.card}`}>
           <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:items-center sm:gap-4 sm:text-left">
             <Avatar className="size-14 shrink-0">
               {creator.avatarUrl && <AvatarImage src={creator.avatarUrl} alt={creator.fullName} />}
@@ -115,20 +117,20 @@ export function PublicWebsiteScreen() {
           </div>
 
           {!callOpts.length ? (
-            <div className="mt-5 rounded-xl border border-current/15 bg-current/5 p-5 text-center">
+            <div className="mt-3 rounded-xl border border-current/15 bg-current/5 p-3 text-center">
               <CalendarOff className="mx-auto h-6 w-6 opacity-75" />
               <h2 className="mt-2.5 text-base font-semibold">Bookings are currently paused</h2>
               <p className="mt-1 text-xs opacity-80">{creator.firstName || creator.username} isn't accepting 1:1 calls right now. Check back soon.</p>
             </div>
           ) : submittedMsg ? (
-            <div className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
+            <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
               <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-500" />
               <h2 className="mt-2.5 text-base font-semibold">Request sent!</h2>
               <p className="mt-1 text-xs opacity-80">{submittedMsg}</p>
-              <Button onClick={() => setSubmittedMsg(null)} className={`mt-4 ${theme.accent}`}>Book another call</Button>
+              <Button onClick={() => setSubmittedMsg(null)} className={`mt-3 ${theme.accent}`}>Book another call</Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit((v) => bookMutation.mutate(v))} className="mt-4 space-y-3 border-t border-current/10 pt-4">
+            <form onSubmit={handleSubmit((v) => bookMutation.mutate(v))} className="mt-3 space-y-2 border-t border-current/10 pt-3 sm:space-y-2.5">
               <div className={`grid gap-2.5 ${callOpts.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
                 {callOpts.map(({ id, Icon, label, price: p }) => (
                   <button

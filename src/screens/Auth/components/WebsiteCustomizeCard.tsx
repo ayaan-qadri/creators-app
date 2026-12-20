@@ -42,13 +42,13 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
   if (!user) return null;
 
   return (
-    <form onSubmit={handleSubmit((v) => mut.mutate(v))} className="w-full max-w-4xl overflow-hidden rounded-2xl border bg-background p-5 shadow-modal sm:p-6">
-      <div className="mb-4 text-center">
+    <form onSubmit={handleSubmit((v) => mut.mutate(v))} className="w-full rounded-xl border bg-background p-3 sm:p-4">
+      <div className="mb-3 text-center">
         <h2 className="text-xl font-bold tracking-tight">Here's your website</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">Preview and customize the look. You can always change this later.</p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_290px]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_290px]">
         {/* Browser-chrome creator page preview */}
         <div className="overflow-hidden rounded-xl border border-border bg-white" style={{ fontFamily: font.stack }}>
           <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-3 py-2">
@@ -62,10 +62,10 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
             </div>
           </div>
 
-          <div className="grid gap-3 p-4 sm:grid-cols-[175px_1fr_140px]">
+          <div className="grid gap-3 p-3 sm:grid-cols-[175px_1fr_140px]">
             {/* Left profile column */}
             <div>
-              <div className="h-20 w-full rounded-lg bg-gradient-to-br from-zinc-900 via-zinc-700 to-amber-700/70" />
+              <div className="h-12 w-full rounded-lg sm:h-20 bg-gradient-to-br from-zinc-900 via-zinc-700 to-amber-700/70" />
               <div className="-mt-6 flex flex-col items-center text-center">
                 <Avatar className="size-12 ring-2 ring-white">
                   {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.fullName} />}
@@ -84,14 +84,14 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
             </div>
 
             {/* Middle feed preview */}
-            <div className="space-y-2 border-x border-border/60 px-3">
+            <div className="space-y-2 border-border/60 sm:border-x sm:px-3">
               <div className="flex gap-2 border-b border-border/60 pb-1.5 text-[10px] font-medium text-muted-foreground">
                 <span className="text-foreground">All</span>
                 <span>Members Only</span>
                 <span>Public</span>
               </div>
               <div className="grid grid-cols-3 gap-1.5">
-                <div className="col-span-2 h-20 rounded-md bg-muted" />
+                <div className="col-span-2 h-12 sm:h-20 rounded-md bg-muted" />
                 <div className="grid gap-1.5">
                   <div className="rounded-md bg-muted" />
                   <div className="flex items-center justify-center rounded-md bg-zinc-900 text-[10px] font-semibold text-white">+3</div>
@@ -102,19 +102,19 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
                 <div className="h-2 w-3/5 rounded bg-muted" />
               </div>
               <div className="grid grid-cols-2 gap-1.5 pt-1">
-                <div className="h-14 rounded-md bg-muted" />
-                <div className="h-14 rounded-md bg-muted" />
+                <div className="h-8 rounded-md sm:h-14 bg-muted" />
+                <div className="h-8 rounded-md sm:h-14 bg-muted" />
               </div>
             </div>
 
             {/* Right subscriptions column */}
-            <div className="space-y-2">
-              <div className="rounded-lg bg-zinc-950 p-2.5 text-white">
+            <div className="grid grid-cols-2 gap-2 sm:block sm:space-y-2">
+              <div className="col-span-2 rounded-lg bg-zinc-950 p-2.5 text-white">
                 <div className="text-[9px] font-semibold uppercase tracking-wide text-white/70">Live Q&amp;A</div>
                 <div className="mt-1 text-[10.5px] font-semibold leading-tight">Building a Slow Morning Routine</div>
                 <div className={`mt-2 inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold ${accent.btn}`}>Join session</div>
               </div>
-              <div className="text-[10px] font-semibold text-foreground">Subscriptions</div>
+              <div className="col-span-2 text-[10px] font-semibold text-foreground">Subscriptions</div>
               {[['Community', '\u20b9199/mo'], ['Inner Circle', '\u20b9599/mo']].map(([name, price]) => (
                 <div key={name} className="rounded-lg border border-border p-2">
                   <div className="text-[10px] font-semibold">{name}</div>
@@ -128,7 +128,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
 
         {/* Right customization panel */}
         <div className="flex flex-col gap-3">
-          <div className="rounded-xl border border-border p-4">
+          <div className="rounded-xl border border-border p-3">
             <h3 className="text-sm font-semibold">Make it yours</h3>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">Pick a look for your site. You can change this anytime.</p>
 
@@ -154,7 +154,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <div className="mb-2 text-[11px] font-medium text-muted-foreground">Font</div>
               <div className="space-y-1.5">
                 {WEBSITE_FONTS.map((f) => {
@@ -186,7 +186,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="outline" onClick={onBack} className="h-10">Back</Button>
         <Button type="submit" disabled={mut.isPending} className={`h-10 px-6 font-semibold ${accent.btn}`}>
           {mut.isPending ? 'Publishing...' : 'Complete Building the Website'}

@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { useAuthStore } from '@/store/useAuthStore';
+import type { BookingsData } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FlaskConical } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -34,25 +37,38 @@ function Segmented<T extends string | boolean>({ options, value, disabled, onCha
 
 export function DemoPanel() {
   const qc = useQueryClient();
-  const { previewMode, setPreviewMode } = useCallAlertStore();
+  const [open, setOpen] = useState(false);
+  const user = useAuthStore(s => s.user);
+  const { preview, now, setPreview, quickReminder } = useCallAlertStore();
+  const previewMode = !preview || Date.parse(preview.scheduledEnd) <= now ? 'normal'
+    : Date.parse(preview.scheduledStart) > now ? 'soon' : 'live';
+  const showPreview = (mode: CallPreviewMode) => {
+    if (!user) return;
+    const next = qc.getQueryData<BookingsData>(['bookings'])?.upcoming.find(b => Date.parse(b.scheduledEnd) > Date.now());
+    setPreview(mode, user.id, next);
+    setOpen(false);
+  };
   const { data } = useQuery({ queryKey: ['demo'], queryFn: () => apiFetch<{ emptyData: boolean }>('/api/demo') });
   const dataMut = useMutation({
     mutationFn: (emptyData: boolean) => apiFetch<{ emptyData: boolean }>('/api/demo', { method: 'PUT', body: JSON.stringify({ emptyData }) }),
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: () => {
+      if (user) setPreview('normal', user.id);
+      return qc.invalidateQueries();
+    },
   });
   const emptyData = dataMut.isPending ? Boolean(dataMut.variables) : Boolean(data?.emptyData);
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground shadow-modal hover:bg-muted"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2 py-1.5 text-xs font-semibold text-foreground shadow-modal hover:bg-muted"
         >
-          <FlaskConical className="h-3.5 w-3.5" />Demo
+          <FlaskConical className="h-3.5 w-3.5" /><span className="max-sm:sr-only">Demo</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="end" className="w-80 max-w-[calc(100vw-2rem)] space-y-3.5 p-4">
+      <PopoverContent side="bottom" align="end" collisionPadding={12} className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-3">
         <div>
           <div className="text-sm font-semibold">Demo controls</div>
           <p className="mt-0.5 text-[11.5px] text-muted-foreground">Preview how screens look in different situations.</p>
@@ -68,7 +84,12 @@ export function DemoPanel() {
         </div>
         <div className="space-y-1.5">
           <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Next call</div>
-          <Segmented options={CALL_OPTIONS} value={previewMode} onChange={setPreviewMode} />
+          <Segmented options={CALL_OPTIONS} value={previewMode} onChange={showPreview} />
+          <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs">
+            <input type="checkbox" checked={quickReminder} onChange={e => useCallAlertStore.setState({ quickReminder: e.target.checked })} />
+            Use 5-second demo reminders
+          </label>
+          <p className="text-[11px] text-muted-foreground">Select a preview again to replay it. Scheduled restores real call times.</p>
         </div>
       </PopoverContent>
     </Popover>

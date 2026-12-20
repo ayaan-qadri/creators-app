@@ -1,3 +1,4 @@
+import { DemoPanel } from '@/components/DemoPanel';
 import { Link, Outlet, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,20 @@ import { AvailabilityScreen } from '@/screens/Availability/AvailabilityScreen';
 import { PublicWebsiteScreen } from '@/screens/PublicWebsite/PublicWebsiteScreen';
 import { PlaceholderScreen } from '@/screens/Placeholder/PlaceholderScreen';
 
-const rootRoute = createRootRoute({ component: () => <><Outlet /><Toaster theme="light" position="bottom-center" richColors /></> });
+import { CallNotifications } from '@/components/CallNotifications';
+
+function RootLayout() {
+  const user = useAuthStore(s => s.user);
+  return (
+    <>
+      <Outlet />
+      {user?.profileCompleted && <CallNotifications key={user.id} creatorId={user.id} />}
+      <Toaster theme="light" position="bottom-center" richColors />
+    </>
+  );
+}
+
+const rootRoute = createRootRoute({ component: RootLayout });
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'app',
@@ -47,11 +61,12 @@ const routeTree = rootRoute.addChildren([
 function NotFoundScreen() {
   const user = useAuthStore((s) => s.user);
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#fafafa] px-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#fafafa] px-4 py-3 text-center">
+      {user?.profileCompleted && <div className="absolute left-4 top-4"><DemoPanel /></div>}
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-lg font-bold text-foreground">404</div>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight">Page not found</h1>
+      <h1 className="mt-3 text-2xl font-bold tracking-tight">Page not found</h1>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">The link you opened doesn't exist or may have moved.</p>
-      <Button asChild className="mt-6">
+      <Button asChild className="mt-3">
         <Link to={user?.profileCompleted ? '/bookings' : '/auth'}>
           {user?.profileCompleted ? 'Back to Bookings' : 'Go to Creators.app'}
         </Link>

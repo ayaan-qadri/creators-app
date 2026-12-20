@@ -34,7 +34,7 @@ export function OtpVerifyForm({ identifier, initialDevOtp, onEditIdentifier, onV
   const hasError = Boolean(verifyMut.error?.message);
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verifyMut.mutate(code); }} className="space-y-4">
+    <form onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verifyMut.mutate(code); }} className="space-y-3">
       <IdentifierPill value={identifier} onEdit={onEditIdentifier} />
       <div>
         <h2 className="text-lg font-semibold">Enter verification code</h2>
@@ -55,12 +55,12 @@ export function OtpVerifyForm({ identifier, initialDevOtp, onEditIdentifier, onV
             if (verifyMut.isError) verifyMut.reset();
           }}
         >
-          <InputOTPGroup className="gap-2">
+          <InputOTPGroup className="gap-1.5 sm:gap-2">
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <InputOTPSlot
                 key={i}
                 index={i}
-                className={`h-12 w-11 rounded-lg border text-base font-semibold transition-colors ${
+                className={`h-11 w-9 rounded-lg min-[360px]:w-10 sm:h-12 sm:w-11 border text-base font-semibold transition-colors ${
                   hasError ? 'border-destructive text-destructive ring-1 ring-destructive/20' : ''
                 }`}
               />

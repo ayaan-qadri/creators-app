@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Check, Copy, Plus, ShieldCheck, X } from 'lucide-react';
+import { Check, Copy, Plus, X } from 'lucide-react';
 import type { DayAvailability, TimeRange } from '@/types';
 import { formatTime12h } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -70,15 +70,15 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
   };
 
   return (
-    <Card className="gap-0 p-4 shadow-none sm:p-5">
+    <Card className="gap-0 p-3 shadow-none sm:p-4">
       <h2 className="text-[15.5px] font-semibold">Weekly hours</h2>
       <p className="mt-0.5 text-[12px] text-muted-foreground">Set when you're free. Fans and brands book from these hours, and you approve every request.</p>
-      <div className="mt-3 divide-y">
+      <div className="mt-2 divide-y">
         {weeklyHours.map((d) => {
           const sameDays = weeklyHours.filter((x) => x.day !== d.day && x.enabled === d.enabled && slotsMatch(x.slots, d.slots));
           const copyBtnLabel = targets.length === 0 ? 'Select days' : targets.length === 1 ? `Copy to ${targets[0]}` : `Copy to ${targets.length} days`;
           return (
-            <div key={d.day} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div key={d.day} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
               <div className="flex min-h-8 flex-1 flex-wrap items-center gap-2.5">
                 <label className="flex w-28 shrink-0 cursor-pointer items-center gap-2.5">
                   <Checkbox checked={d.enabled} onCheckedChange={() => toggle(d.day)} />
@@ -207,9 +207,11 @@ export function WeeklyHoursCard({ weeklyHours, onChange }: { weeklyHours: DayAva
           );
         })}
       </div>
-      <div className="mt-3 flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-[11.5px] text-muted-foreground">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>Changes to your hours only apply to new bookings. Calls already booked won't change. Every request needs your approval, and unanswered requests expire after 48h or 2h before the call.</span>
+      <div className="mt-3 flex items-start gap-2 rounded-lg bg-[#f5f6f8] p-3 text-[11.5px] text-[#343447]">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-3.5 shrink-0" fill="none" stroke="currentColor" strokeLinejoin="round">
+          <path d="M2.5 2.5h11V6c0 4-2.1 6.5-5.5 7.5C4.6 12.5 2.5 10 2.5 6Z" />
+        </svg>
+        <span>Changes to your hours only apply to new bookings — calls already booked won’t change. Every request needs your approval, and unanswered requests expire after 48h or 2h before the call.</span>
       </div>
     </Card>
   );

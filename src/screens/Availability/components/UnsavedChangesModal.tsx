@@ -10,7 +10,7 @@ export function UnsavedChangesModal({ currentTab, saving, onCancel, onDiscard, o
 }) {
   return (
     <Dialog open onOpenChange={(o) => !o && !saving && onCancel()}>
-      <DialogContent className="gap-4 p-5 sm:max-w-[360px]" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[360px]" showCloseButton={false}>
         <DialogHeader className="gap-1.5">
           <DialogTitle>Save changes to {currentTab}?</DialogTitle>
           <DialogDescription className="text-xs leading-relaxed">

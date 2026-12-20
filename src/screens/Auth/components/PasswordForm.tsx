@@ -45,7 +45,7 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
   const fieldError = mut.error?.message || errors.password?.message;
 
   return (
-    <form onSubmit={handleSubmit((v) => mut.mutate(v.password))} className="space-y-4">
+    <form onSubmit={handleSubmit((v) => mut.mutate(v.password))} className="space-y-3">
       <IdentifierPill value={email} onEdit={onEditEmail} />
       <div>
         <h2 className="text-lg font-semibold">{isLogin ? 'Enter your password' : 'Create a password'}</h2>

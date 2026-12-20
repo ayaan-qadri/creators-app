@@ -22,7 +22,7 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
       <SheetContent onOpenAutoFocus={(e) => e.preventDefault()} className="flex w-full flex-col gap-0 p-0 sm:max-w-[420px]">
-        <SheetHeader className="border-b px-6 py-4">
+        <SheetHeader className="border-b px-4 py-3">
           <SheetTitle className="sr-only">{booking.status === 'pending' ? 'Call request details' : 'Booking details'}</SheetTitle>
           <div className="flex items-start gap-3 pr-6">
             <Avatar className="size-10 shrink-0"><AvatarFallback className="text-xs font-semibold">{getInitials(booking.clientName)}</AvatarFallback></Avatar>
@@ -53,8 +53,8 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
           </div>
         </SheetHeader>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-          <div className="space-y-4">
+        <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+          <div className="space-y-3">
             <div className="flex items-start gap-3">
               <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
               <div>
@@ -111,13 +111,13 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
         </div>
 
         {booking.status === 'pending' && (
-          <div className="flex justify-end gap-2.5 border-t px-6 py-4">
+          <div className="flex justify-end gap-2.5 border-t px-4 py-3">
             <Button variant="outline" onClick={() => onDecline(booking)} className="h-9 border-destructive/35 px-4 font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive">Decline</Button>
             <Button disabled={busy} onClick={() => onAccept(booking)} className="h-9 px-5 font-semibold">Accept</Button>
           </div>
         )}
         {booking.status === 'upcoming' && (
-          <div className="flex justify-end gap-2.5 border-t px-6 py-4">
+          <div className="flex justify-end gap-2.5 border-t px-4 py-3">
             <Button variant="outline" onClick={() => onCancel(booking)} className="h-9 border-destructive/35 px-4 font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive">Cancel call</Button>
             <Button onClick={() => onJoin(booking)} className="h-9 px-5 font-semibold">Open call room</Button>
           </div>

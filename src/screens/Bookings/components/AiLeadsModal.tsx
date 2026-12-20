@@ -14,7 +14,7 @@ export function AiLeadsModal({ leads, onClose }: { leads: AiLead[]; onClose: () 
         </DialogHeader>
         <div className="space-y-3 pt-1">
           {leads.map((l) => (
-            <div key={l.id} className="rounded-xl border p-4">
+            <div key={l.id} className="rounded-xl border p-3">
               <div className="flex items-center justify-between"><span className="text-sm font-semibold">{l.brandName}</span><Badge variant="secondary">{l.status}</Badge></div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{l.summary}</p>
               <div className="mt-3 flex justify-between text-xs"><span className="text-muted-foreground">Proposed budget</span><span className="font-bold">{formatInr(l.proposedBudget)}</span></div>

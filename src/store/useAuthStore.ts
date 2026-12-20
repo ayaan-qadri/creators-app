@@ -1,3 +1,4 @@
+import { useCallAlertStore } from './useCallAlertStore';
 import { create } from 'zustand';
 import type { User } from '@/types';
 
@@ -20,5 +21,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   setSession: (token, user) => { localStorage.setItem(TOKEN_KEY, token); set({ token, user, booted: true }); },
   setUser: (user) => set({ user }),
   setBooted: (booted) => set({ booted }),
-  logout: () => { localStorage.removeItem(TOKEN_KEY); set({ token: null, user: null, booted: true }); },
+  logout: () => {
+    localStorage.removeItem(TOKEN_KEY);
+    useCallAlertStore.setState({ room: null, preview: null, quickReminder: false });
+    set({ token: null, user: null, booted: true });
+  },
 }));

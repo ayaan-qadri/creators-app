@@ -33,7 +33,7 @@ export function ForgotPasswordForm({ step, email, devResetToken, onEditEmail, on
   });
 
   if (step === 'forgot') return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <IdentifierPill value={email} onEdit={onEditEmail} />
       <div><h2 className="text-lg font-semibold">Reset your password?</h2><p className="mt-0.5 text-xs text-muted-foreground">We'll send a reset link to the email above.</p></div>
       <ErrorBox message={sendMut.error?.message} />
@@ -42,7 +42,7 @@ export function ForgotPasswordForm({ step, email, devResetToken, onEditEmail, on
   );
 
   if (step === 'check-inbox') return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <IdentifierPill value={email} onEdit={onEditEmail} />
       <div><h2 className="text-lg font-semibold">Check your inbox</h2><p className="mt-1 text-xs text-muted-foreground">We've sent a password reset link to <span className="font-medium text-foreground">{email}</span>.</p></div>
       <ErrorBox message={sendMut.error?.message} />
@@ -57,7 +57,7 @@ export function ForgotPasswordForm({ step, email, devResetToken, onEditEmail, on
   );
 
   return (
-    <form onSubmit={handleSubmit((v) => resetMut.mutate(v.password))} className="space-y-4">
+    <form onSubmit={handleSubmit((v) => resetMut.mutate(v.password))} className="space-y-3">
       <div><h2 className="text-lg font-semibold">Set a new password</h2><p className="mt-0.5 text-xs text-muted-foreground">Choose a new password for {email}.</p></div>
       <ErrorBox message={resetMut.error?.message} />
       <div>
