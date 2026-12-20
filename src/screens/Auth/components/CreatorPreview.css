@@ -50,8 +50,10 @@
   line-height: 1.55;
   letter-spacing: -.015em;
 }
-.studio-cta { display: flex; gap: .7rem; margin-top: 1.6rem; }
-.studio-cta [data-slot=button] { height: 3rem; padding-inline: 1.25rem; gap: .8rem; font-size: .95rem; border-radius: .85rem; }
+.studio-cta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: 1.8rem; }
+.studio-cta [data-slot=button] { height: 3.4rem; padding-inline: 1.75rem; gap: .9rem; font-size: 1.02rem; border-radius: .95rem; box-shadow: 0 10px 24px -12px rgb(20 18 30 / .55); }
+.studio-signin { color: #6b6876; font-size: .95rem; }
+.studio-signin button { color: var(--foreground); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .studio {
   position: relative;

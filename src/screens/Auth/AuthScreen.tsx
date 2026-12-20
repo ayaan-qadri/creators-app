@@ -2,7 +2,7 @@ import { DemoPanel } from '@/components/DemoPanel';
 import { useState } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import { ProductNav, ProductSections } from './components/ProductSections';
 import { useBookingExample } from './components/useBookingExample';
 import { CreatorPreview } from './components/CreatorPreview';
@@ -85,9 +85,11 @@ export function AuthScreen() {
               <Button size="lg" onClick={user?.profileCompleted ? () => navigate({ to: '/bookings' }) : openEntry}>
                 {user?.profileCompleted ? 'Go to Dashboard' : 'Get Started'} <ArrowRight />
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href="#brand-deals">Explore the demo <ArrowDown /></a>
-              </Button>
+              {!user?.profileCompleted && (
+                <p className="studio-signin">
+                  Already a creator? <button type="button" onClick={openEntry}>Sign in</button>
+                </p>
+              )}
             </div>
           </div>
           <CreatorPreview />

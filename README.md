@@ -1,6 +1,6 @@
-# Creators.app — Frontend Assignment
+# Creators.app
 
-Built from the Figma assignment (**01 — Creator Registration & Login** and **Bookings**) using a fully mocked, `localStorage`-persisted API layer so all flows work end-to-end as a static deployment.
+Built from the Figma designs (**01 — Creator Registration & Login** and **Bookings**) using a fully mocked, `localStorage`-persisted API layer so all flows work end-to-end as a static deployment.
 
 ## Tech Stack
 - **React 19 + TypeScript + Vite 8 + Tailwind CSS v4**
@@ -40,8 +40,9 @@ src/
 ## Run Locally
 
 ```bash
-npm run dev      # http://localhost:5173
-npm run build    # Production build in dist/
+pnpm install
+pnpm dev         # http://localhost:5173
+pnpm build       # Production build in dist/
 ```
 
 ## Demo Credentials
@@ -51,7 +52,7 @@ npm run build    # Production build in dist/
 
 ## Static Deployment (Vercel / Netlify)
 - **Root Directory**: `./` (default — no subdirectory needed)
-- **Build Command**: `npm run build`
+- **Build Command**: `pnpm build`
 - **Output Directory**: `dist`
 - SPA route fallbacks are preconfigured via `vercel.json` and `public/_redirects`.
 
