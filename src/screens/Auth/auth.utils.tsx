@@ -1,16 +1,8 @@
 import { isHexColor } from '@/lib/websiteAccent';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { z } from 'zod';
-import type { User } from '@/types';
 
 export type AuthStep = 'entry' | 'login' | 'register' | 'forgot' | 'check-inbox' | 'reset-password' | 'otp' | 'profile' | 'website';
-
-export const WEBSITE_THEMES: { id: User['websiteTheme']; label: string; bg: string; text: string; chip: string }[] = [
-  { id: 'minimal', label: 'Minimal Light', bg: 'bg-white', text: 'text-[#111111]', chip: 'bg-[#f4f4f5]' },
-  { id: 'obsidian', label: 'Obsidian Dark', bg: 'bg-[#111111]', text: 'text-white', chip: 'bg-white/15' },
-  { id: 'sand', label: 'Warm Sand', bg: 'bg-[#f6f1e9]', text: 'text-[#2b241d]', chip: 'bg-black/8' },
-  { id: 'ocean', label: 'Slate Mist', bg: 'bg-[#eef3f8]', text: 'text-[#162436]', chip: 'bg-[#162436]/8' },
-];
 
 export const isStrongPassword = (p: string) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
 

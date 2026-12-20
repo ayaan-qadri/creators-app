@@ -3,7 +3,7 @@ import type { DayAvailability, TimeRange } from '@/types';
 
 export const TIMEZONES = ['Asia/Kolkata (IST)', 'America/New_York (EST)', 'America/Los_Angeles (PST)', 'Europe/London (GMT)', 'Asia/Singapore (SGT)', 'UTC'] as const;
 export const TIME_OPTIONS = Array.from({ length: 36 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
-export const unavailableDaySchema = z.object({
+const unavailableDaySchema = z.object({
   label: z.string().trim().max(60).optional(),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Select a start date.'),
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Select an end date.'),

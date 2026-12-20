@@ -1,7 +1,7 @@
-export type ThemeName = 'minimal' | 'obsidian' | 'sand' | 'ocean';
+type ThemeName = 'minimal' | 'obsidian' | 'sand' | 'ocean';
 export type WebsiteAccent = 'purple' | 'charcoal' | 'orange' | 'red' | `#${string}`;
 export type WebsiteFont = 'geist' | 'figtree' | 'dmsans' | 'urbanist';
-export type DayName = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
+type DayName = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
 
 export interface User {
   id: string; email: string | null; phone: string | null;
