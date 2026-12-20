@@ -1,0 +1,160 @@
+.creator-preview {
+  container-type: inline-size;
+  background: radial-gradient(#2623381a .8px, transparent 1px) center / 16px 16px,
+    radial-gradient(ellipse at center, #e6e2ff, #f7f7fa 73%);
+}
+
+@media (min-width: 1024px) {
+  .creator-preview { width: max(70vw, 48rem); }
+}
+.creator-preview > button { top: .5rem; }
+.preview-stage {
+  position: relative;
+  height: 46cqw;
+  font-size: 1.5cqw;
+  line-height: 1.4;
+  color: #19181f;
+}
+.preview-orbit {
+  position: absolute;
+  width: 54%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid #8073c42b;
+  box-shadow: 0 0 0 6cqw #ffffff40, 0 0 0 calc(6cqw + 1px) #8073c41a;
+}
+.preview-line {
+  position: absolute;
+  left: 25%;
+  top: 50%;
+  width: 25%;
+  border-top: 1px dashed #948cbb;
+}
+.preview-line.outgoing { left: 50%; top: 36%; }
+.preview-line.partnership { left: 50%; top: 62%; }
+.partnership::after { animation-delay: -1s; }
+.preview-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -.55cqw;
+  width: 1cqw;
+  aspect-ratio: 1;
+  background: #7867db;
+  box-shadow: 0 0 0 .45cqw #7867db26;
+  border-radius: 50%;
+  animation: preview-send 5s linear infinite;
+}
+.outgoing::after { animation-delay: -2.5s; }
+.preview-card {
+  position: absolute;
+  background: white;
+  border-radius: 1.7em;
+  box-shadow: 0 1.1em 2.5em -1em #32275e35, 0 2px 4px #32275e09, 0 0 0 1px #32275e0c;
+  animation: preview-lift 6s ease-in-out infinite;
+}
+.preview-card svg:not(.preview-cover) { width: 1.3em; height: 1.3em; }
+.preview-card strong { font-weight: 600; letter-spacing: -.025em; }
+.preview-card p { color: #696773; font-size: .9em; }
+.preview-profile {
+  top: 50%;
+  translate: 0 -50%;
+  width: 31%;
+  left: 34.5%;
+  padding: .55em;
+  animation-delay: -1.5s;
+}
+.preview-cover { width: 100%; height: 6em; border-radius: 1.2em; }
+.preview-profile img {
+  width: 5em;
+  margin: -2.6em auto .45em;
+  position: relative;
+  border: .25em solid white;
+  border-radius: 50%;
+}
+.preview-profile strong { font-size: 1.4em; }
+.preview-profile strong svg:not(.preview-cover) { width: 1em; }
+.preview-profile p { margin-bottom: 1.3em; }
+.preview-service {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  margin: .6em;
+  padding: .95em 1em;
+  font-weight: 500;
+  background: #f5f5f7;
+  border-radius: .85em;
+}
+.preview-service:first-of-type { color: white; background: #19191c; }
+.preview-service b { margin-left: auto; font-weight: 600; }
+.preview-schedule {
+  width: 24%;
+  left: 4.5%;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 1.2em;
+  animation-delay: -3s;
+}
+.preview-days { display: flex; justify-content: space-between; margin: 1em 0; }
+.preview-days span { font-size: .8em; color: #686671; }
+.preview-days b { display: block; color: #222; padding: .4em; margin-top: .25em; font-size: 1.15em; border-radius: 50%; }
+.preview-days span:nth-child(3) b { background: #e5e0ff; }
+.preview-schedule > div:last-child span {
+  flex: 1;
+  padding: .65em 0;
+  border-radius: .7em;
+  font-size: .8em;
+  border: 1px solid #e8e8ed;
+}
+.preview-schedule > div:last-child span:last-child { background: #19191c; color: white; }
+.preview-booking, .preview-deal {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  padding: 1.2em;
+  text-align: left;
+  border-radius: 1.25em;
+  width: 25%;
+  left: 71%;
+  top: 28%;
+}
+.preview-deal { top: 54%; left: 69%; animation-delay: -4s; }
+.preview-booking span, .preview-deal span {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #dcf7ea;
+  color: #167956;
+}
+.preview-deal span { background: #ede9ff; color: #6e58d3; }
+@keyframes preview-send { to { transform: translateX(2500%); } }
+@keyframes preview-lift { 50% { transform: translateY(-.5em); } }
+
+.preview-booking span { animation: preview-pop 5s ease-in-out -1.65s infinite; }
+.preview-deal span { animation: preview-pop 5s ease-in-out -1s infinite; }
+@keyframes preview-pop {
+  0%, 18%, 100% { transform: scale(1); }
+  8% { transform: scale(1.14) rotate(-9deg); }
+}
+.creator-preview[data-paused=true] *,
+.creator-preview[data-paused=true] .preview-line::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .creator-preview > button { display: none; }
+  .creator-preview .preview-stage *, .preview-line::after { animation: none; }
+}
+@container (max-width: 680px) {
+  .preview-stage { height: 118cqw; font-size: 3cqw; }
+  .preview-profile { top: 37cqw; left: 19%; width: 62%; }
+  .preview-schedule { top: 93cqw; left: 3%; width: 44%; padding: .9em; }
+  .preview-booking, .preview-deal { top: 76cqw; left: 50%; width: 47%; padding: .9em; }
+  .preview-deal { top: 92cqw; }
+  .preview-line { top: 59%; left: 20%; rotate: 90deg; }
+  .preview-line.outgoing { left: 51%; top: 59%; }
+  .preview-line.partnership { display: none; }
+  .preview-orbit { width: 98%; }
+}
