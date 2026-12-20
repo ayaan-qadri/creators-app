@@ -1,8 +1,7 @@
-import { BarChart3, Briefcase, CalendarClock, GraduationCap, Home, MessageSquare, Wallet, Zap } from 'lucide-react';
+import { BarChart3, CalendarClock, GraduationCap, Home, MessageSquare, Wallet, Zap } from 'lucide-react';
 
 export const PLACEHOLDER_META = {
   home: { title: 'Home', desc: 'A snapshot of your page visits, bookings, and earnings.', Icon: Home },
-  brands: { title: 'Brands & Work', desc: 'You can review sample brand inquiries in Bookings.', Icon: Briefcase },
   wallet: { title: 'Wallet & Earnings', desc: 'See your call earnings, payouts, and refunds in one place.', Icon: Wallet },
   messages: { title: 'Messages', desc: 'Chat directly with fans and brand contacts once you accept a request.', Icon: MessageSquare },
   analytics: { title: 'Analytics', desc: 'Track profile visits, booking conversion rate, and revenue trends.', Icon: BarChart3 },

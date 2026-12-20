@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { AppShell } from '@/components/AppShell';
 import { AuthScreen } from '@/screens/Auth/AuthScreen';
 import { BookingsScreen } from '@/screens/Bookings/BookingsScreen';
+import { BrandsScreen } from '@/screens/Brands/BrandsScreen';
 import { AvailabilityScreen } from '@/screens/Availability/AvailabilityScreen';
 import { PublicWebsiteScreen } from '@/screens/PublicWebsite/PublicWebsiteScreen';
 import { PlaceholderScreen } from '@/screens/Placeholder/PlaceholderScreen';
@@ -48,7 +49,7 @@ const routeTree = rootRoute.addChildren([
     r('/home', () => <PlaceholderScreen section="home" />),
     r('/bookings', BookingsScreen),
     r('/availability', AvailabilityScreen),
-    r('/brands', () => <PlaceholderScreen section="brands" />),
+    r('/brands', BrandsScreen),
     r('/wallet', () => <PlaceholderScreen section="wallet" />),
     r('/messages', () => <PlaceholderScreen section="messages" />),
     r('/analytics', () => <PlaceholderScreen section="analytics" />),
