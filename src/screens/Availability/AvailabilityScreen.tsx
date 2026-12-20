@@ -130,7 +130,7 @@ export function AvailabilityScreen() {
                   <span>Available to you: under 10,000 Instagram followers</span>
                 </div>
                 <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
-                  AI never takes a barter call, even if your AI agent is on. You'll handle those yourself.
+                  You handle barter conversations directly.
                 </p>
               </div>
             </div>

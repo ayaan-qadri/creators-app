@@ -9,27 +9,42 @@
 }
 .tour-nav a[aria-current]::after { transform: scaleX(1); }
 
+.product-tour {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
 .tour-section {
   display: grid;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   align-items: center;
   gap: 1.25rem;
-  padding-block: clamp(1.5rem, 2.5vw, 2.25rem);
-  scroll-margin-top: 6.25rem;
+  padding: clamp(2rem, 3.25vw, 3rem) 6%;
+  scroll-margin-top: 7rem;
+  border-radius: 2rem;
+  --ink: #6237b9;
+  --art: #d6c5ff;
+  background: #f2eeff;
 }
-.tour-copy { max-width: 28rem; }
-.tour-stage {
-  --wash: #e0dbff;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem clamp(.75rem, 2vw, 1.5rem);
-  border-radius: 1.25rem;
-  border: 1px solid #1919210a;
-  background: radial-gradient(#26233818 .8px, transparent 1px) center / 16px 16px,
-    radial-gradient(ellipse at 50% 65%, var(--wash), #f8f8fa 84%);
+#bookings { background: #fff1e6; --art: #ffd4ac; --ink: #9a4110; }
+#availability { background: #e4f7ef; --art: #b0e8ce; --ink: #096348; }
+#brand-deals { background: #201c30; --art: #453966; --ink: #c9b1ff; }
+#brand-deals .tour-copy { color: white; }
+#brand-deals .tour-copy h2 + p { color: #dfdbe9; }
+.tour-copy { max-width: 27rem; }
+.tour-copy h2 { font-size: clamp(2rem, 3.8vw, 3.15rem); letter-spacing: -.055em; }
+.tour-label { color: var(--ink); font-weight: 600; }
+.tour-stage { display: grid; place-items: center; position: relative; min-width: 0; }
+.tour-art {
+  pointer-events: none;
+  position: absolute;
+  width: 142%;
+  height: 155%;
+  z-index: -1;
+  color: var(--art);
 }
-.tour-section:nth-child(2) .tour-stage { --wash: #ffdfca; }
-.tour-section:nth-child(3) .tour-stage { --wash: #ccecdf; }
-.tour-section:nth-child(4) .tour-stage { --wash: #d6d7ff; }
 .tour-window {
   width: min(100%, 24rem);
   min-width: 0;
@@ -46,48 +61,48 @@
   border-radius: .5rem;
 }
 @media (min-width: 52rem) {
-  .tour-section { grid-template-columns: 46fr 49fr; gap: 5%; }
-  .tour-section:nth-child(even) { grid-template-columns: 49fr 46fr; }
+  .tour-section { grid-template-columns: 46fr 46fr; gap: 8%; }
+
   .tour-section:nth-child(even) .tour-stage { order: -1; }
-  .tour-section:nth-child(odd) .tour-copy { justify-self: end; }
+  .tour-section:nth-child(odd) .tour-copy { justify-self: start; }
 }
 @media (min-width: 64rem) {
-  .tour-section { scroll-margin-top: 4rem; }
+  .tour-section { scroll-margin-top: 5rem; }
 }
 @media (max-width: 51.99rem) {
-  .tour-section { max-width: 35rem; margin-inline: auto; }
+  .product-tour { width: min(100%, 35rem); margin-inline: auto; }
+  .tour-section { gap: 2rem; }
+  .tour-art { height: 121%; top: -7%; }
+  .tour-copy { max-width: none; }
 }
 @media (max-width: 40rem) {
-  .tour-section { gap: 1rem; padding-block: 1.25rem; }
-  .tour-stage { padding-block: 1.25rem; }
+  .tour-section { padding: 1.5rem 1rem; border-radius: 1.35rem; }
+  .tour-copy h2 { font-size: 1.9rem; }
 }
 @media (max-width: 22rem) {
   .tour-nav { gap: .5rem; font-size: .6875rem; }
-  .tour-stage { padding-inline: .5rem; }
+  .tour-section { padding-inline: .75rem; }
   .tour-swatch { width: 1.8rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.landing-page) { scroll-behavior: smooth; }
   .tour-nav a::after, .tour-swatch { transition: transform .25s ease; }
   .tour-swatch:hover { transform: translateY(-2px); }
-  .tour-cover { transition: color .4s ease; }
+
   .tour-next { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
   .tour-visible .tour-window { animation: tour-enter .55s cubic-bezier(.2,.8,.2,1); }
   .tour-visible .tour-step { animation: tour-enter .45s .2s both; }
   .tour-visible .tour-next { animation: tour-opening .55s .25s backwards; }
   .tour-visible .tour-break { animation: tour-enter .28s ease-out; }
   .tour-result svg:first-child { animation: tour-check .5s ease-out; }
-  .tour-visible .tour-brief { animation: tour-enter .45s .28s both; }
-  .tour-visible .tour-wave span { animation: tour-pulse .55s ease-in-out 3; }
   .tour-result { animation: tour-enter .32s ease-out; }
-  .tour-visible .tour-cover circle { animation: tour-sun .95s ease-out; }
+
 }
 @keyframes tour-enter {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes tour-pulse { 50% { transform: scaleY(.2); } }
-@keyframes tour-sun { from { transform: translateY(44px); } }
+
 @keyframes tour-opening { from { transform: translateY(0); } }
 @keyframes tour-check {
   0% { transform: scale(.5); }

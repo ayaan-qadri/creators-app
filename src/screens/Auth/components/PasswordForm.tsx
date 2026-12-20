@@ -56,7 +56,7 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
               type="button"
               variant="outline"
               size="xs"
-              className="text-xs text-muted-foreground"
+              className="text-xs"
               disabled={mut.isPending}
               onClick={() => {
                 mut.reset();

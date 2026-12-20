@@ -2,8 +2,9 @@ import { DemoPanel } from '@/components/DemoPanel';
 import { useState } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import { ProductNav, ProductSections } from './components/ProductSections';
+import { useBookingExample } from './components/useBookingExample';
 import { CreatorPreview } from './components/CreatorPreview';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
@@ -18,6 +19,7 @@ import { ProfileCompletionForm } from './components/ProfileCompletionForm';
 import { WebsiteCustomizeCard } from './components/WebsiteCustomizeCard';
 
 export function AuthScreen() {
+  const example = useBookingExample();
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const onboarding = Boolean(user && !user.profileCompleted);
@@ -45,10 +47,10 @@ export function AuthScreen() {
 
   return (
     <div id="top" className="landing-page flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-20 grid grid-cols-[1fr_auto] items-center gap-y-2 border-b bg-background px-3 py-3 sm:px-6 lg:grid-cols-[1fr_auto_1fr] xl:px-8 2xl:px-10">
+      <header className="landing-header sticky top-0 z-20 grid grid-cols-[1fr_auto] items-center gap-y-2 border-b bg-background py-3 lg:grid-cols-[1fr_auto_1fr]">
         <a href="#top" aria-label="Creators.app home" className="flex w-fit items-center gap-2.5">
           <div aria-label="Creators.app" className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">C</div>
-          <span className="hidden font-semibold tracking-tight min-[380px]:inline">Creators.app</span>
+          <span className="hidden text-lg font-bold tracking-tight min-[380px]:inline">Creators.app</span>
         </a>
         <ProductNav />
         <div className="flex items-center justify-self-end gap-2 max-sm:gap-1 max-sm:[&>button]:px-2">
@@ -66,25 +68,32 @@ export function AuthScreen() {
         </div>
       </header>
 
-      <main className="mx-auto w-full px-4 pt-7 pb-6 text-center sm:pt-10">
-        <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
-          For independent creators
-        </p>
-        <h1 className="mx-auto max-w-[15em] text-4xl leading-[1.12] font-bold tracking-tight text-balance sm:text-[clamp(2.5rem,3.5vw,3.5rem)]">
-          Your bookings and brand deals in one place
-        </h1>
-        <p className="mx-auto mt-3 max-w-lg text-base text-balance text-muted-foreground">
-          Share one link so fans can book paid 1:1 calls and brands can reach you for partnerships.
-        </p>
-        <div className="mt-4 flex justify-center gap-3">
-          <Button size="lg" className="h-10 w-32" onClick={openEntry}>Get Started</Button>
-          <Button asChild size="lg" variant="outline" className="h-10 w-32">
-            <a href="#creator-page">Learn More</a>
-          </Button>
+      <main className="landing-main">
+        <div className="landing-hero">
+          <div className="landing-intro">
+            <p className="studio-eyebrow">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 0V20M0 10H20M3 3L17 17M3 17L17 3" stroke="currentColor" strokeWidth="3" />
+              </svg>
+              Bookings for independent creators
+            </p>
+            <h1>More time<br />to <em>create.<svg viewBox="0 0 340 25" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M5 21 Q145 -3 334 11 Q192 6 75 21" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg></em></h1>
+            <p className="studio-summary">Share one booking link, set your hours and choose which paid calls to take. See how sample brand inquiries look alongside your bookings.</p>
+            <div className="studio-cta">
+              <Button size="lg" onClick={user?.profileCompleted ? () => navigate({ to: '/bookings' }) : openEntry}>
+                {user?.profileCompleted ? 'Go to Dashboard' : 'Get Started'} <ArrowRight />
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <a href="#brand-deals">Explore the demo <ArrowDown /></a>
+              </Button>
+            </div>
+          </div>
+          <CreatorPreview />
         </div>
-        <CreatorPreview paused={open} />
-        <ProductSections />
-        <div id="tour-end" className="mx-auto flex max-w-[68rem] flex-wrap items-center justify-between gap-4 border-t pt-5">
+        <ProductSections example={example} />
+        <div id="tour-end" className="flex flex-wrap items-center justify-between gap-4 border-t py-6">
           <a href="#top" className="flex items-center gap-2 text-sm font-medium"><ArrowUp size={16} />Back to top</a>
           {user?.profileCompleted
             ? <Button onClick={() => navigate({ to: '/bookings' })}>Go to Dashboard</Button>

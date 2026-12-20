@@ -208,11 +208,11 @@ export function BookingsScreen() {
             <Card className="gap-0 p-3 shadow-none">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-muted text-xs font-semibold text-foreground">2</span>
               <div className="mt-3 flex items-center gap-2">
-                <h3 className="text-sm font-semibold">Let AI take brand calls</h3>
+                <h3 className="text-sm font-semibold">Review sample brand inquiries</h3>
                 <Badge variant="secondary" className="text-[10.5px] font-medium">Optional</Badge>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.
+                The demo includes example inquiries with a summary, status and proposed budget for each brand.
               </p>
             </Card>
           </div>
@@ -516,7 +516,7 @@ export function BookingsScreen() {
               >
                 <Sparkles className="size-4 shrink-0" strokeWidth={1.5} />
                 <span className="min-w-0 flex-1 text-balance break-words leading-snug">
-                  Your AI agent spoke with {data.aiLeads.length} {data.aiLeads.length === 1 ? 'brand' : 'brands'} —{' '}
+                  Sample inquiries from{' '}
                   {data.aiLeads.slice(0, 2).map(lead => lead.brandName).join(data.aiLeads.length > 2 ? ', ' : ' and ')}
                   {data.aiLeads.length > 2 && ` and ${data.aiLeads.length - 2} more`}
                 </span>
