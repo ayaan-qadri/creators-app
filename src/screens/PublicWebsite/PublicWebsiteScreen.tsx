@@ -1,6 +1,5 @@
 import { websiteFontFamily } from '@/lib/websiteFont';
 import { accentStyle } from '@/lib/websiteAccent';
-import { DemoPanel } from '@/components/DemoPanel';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -98,7 +97,6 @@ export function PublicWebsiteScreen() {
           ) : (
             <Link to="/auth" className="text-xs font-semibold opacity-80 hover:opacity-100">Creators.app</Link>
           )}
-          {currentUser?.profileCompleted && <DemoPanel />}
           <Button variant="transparentOutline" size="sm" onClick={() => { navigator.clipboard?.writeText(window.location.href); toast.success('Public booking link copied!'); }} className="gap-1.5 text-xs opacity-80 hover:opacity-100">
             <Copy className="h-3 w-3" />creators.app/{creator.username}
           </Button>

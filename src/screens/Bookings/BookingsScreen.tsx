@@ -1,3 +1,4 @@
+import { BookingsNote } from './BookingsNote';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -296,6 +297,7 @@ export function BookingsScreen() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Bookings</h1>
+          <BookingsNote />
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
             <span><strong className="font-semibold text-foreground">{formatInr(data.stats.expectedEarnings)}</strong> expected</span>
             <span>&middot;</span>

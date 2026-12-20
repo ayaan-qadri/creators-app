@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { AutofillNote } from './AutofillNote';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Mail, Smartphone } from 'lucide-react';
@@ -78,10 +79,11 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
           })}
         />
         <InlineFieldError message={fieldError || oauthMut.error?.message} />
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-muted/60 p-1.5">
+        <div className="relative mt-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-muted/60 p-1.5">
           <span className="mr-auto px-1 text-[11px] font-medium text-muted-foreground max-[400px]:w-full">Demo autofill</span>
           <Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => fillIdentifier(newDemoIdentifier(mode))} className="max-[400px]:flex-1">New account</Button>
           <Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => fillIdentifier(DEMO_ACCOUNT[mode])} className="max-[400px]:flex-1">Existing account</Button>
+          <AutofillNote />
         </div>
       </div>
 

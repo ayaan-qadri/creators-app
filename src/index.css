@@ -8,6 +8,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.bookings-sidebar-note {
+  top: 13rem;
+  top: anchor(--bookings-link center, 13rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-arrow {
+    stroke-dasharray: 1;
+    animation: draw-demo-arrow 700ms ease-out both;
+  }
+}
+
+@keyframes draw-demo-arrow {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
 @layer base {
   * { @apply border-border outline-ring/50; }
   html { @apply font-sans; }

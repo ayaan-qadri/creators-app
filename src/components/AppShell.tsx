@@ -1,3 +1,5 @@
+import { BookingsNote, BookingsNoteContext } from '@/screens/Bookings/BookingsNote';
+import { resetReviewerTips, reviewerTipKeys } from '@/lib/reviewerTips';
 import { useState } from 'react';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -45,6 +47,11 @@ const NAV_GROUPS = [
 ] as const;
 
 export function AppShell() {
+  const userId = useAuthStore(s => s.user?.id);
+  return userId ? <AccountShell key={userId} userId={userId} /> : null;
+}
+
+function AccountShell({ userId }: { userId: string }) {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -55,6 +62,40 @@ export function AppShell() {
     queryFn: () => apiFetch<BookingsData>('/api/bookings'),
     enabled: Boolean(user?.profileCompleted),
   });
+  const tipKeys = reviewerTipKeys(userId);
+  const [hideDemoTip, setHideDemoTip] = useState(() => localStorage.getItem(tipKeys.hideDemo) === '1');
+  const [showDemoTip, setShowDemoTip] = useState(() => !hideDemoTip && !localStorage.getItem(tipKeys.demoSeen));
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [notePending, setNotePending] = useState(() => !hideDemoTip && !localStorage.getItem(tipKeys.bookingsSeen));
+  const hasBookings = Boolean(bookings?.pending.length || bookings?.upcoming.length || bookings?.past.length);
+  const showBookingsNote = pathname === '/bookings' && hasBookings && notePending && !showDemoTip && !demoOpen;
+  const dismissBookingsNote = () => {
+    localStorage.setItem(tipKeys.bookingsSeen, '1');
+    setNotePending(false);
+  };
+  const dismissDemoTip = () => {
+    localStorage.setItem(tipKeys.demoSeen, '1');
+    setShowDemoTip(false);
+  };
+  const demoPanel = (
+    <DemoPanel
+      showData
+      onDismissTip={showDemoTip ? dismissDemoTip : undefined}
+      onPanelChange={setDemoOpen}
+      tipSettings={{
+        hidden: hideDemoTip,
+        setHidden: hidden => {
+          localStorage.setItem(tipKeys.hideDemo, hidden ? '1' : '0');
+          setHideDemoTip(hidden);
+        },
+        replay: () => {
+          resetReviewerTips(userId);
+          setNotePending(true);
+          setShowDemoTip(true);
+        },
+      }}
+    />
+  );
   if (!user) return null;
 
   const counts = { pending: bookings?.stats.pendingCount ?? 0, brands: bookings?.aiLeads.length ?? 0 };
@@ -72,7 +113,7 @@ export function AppShell() {
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">C</div>
           <span className="text-[15px] font-semibold tracking-tight text-foreground">Creators.app</span>
         </Link>
-        {!onNavigate && <DemoPanel />}
+        {!onNavigate && demoPanel}
       </div>
 
       <div className="mb-3">
@@ -97,6 +138,7 @@ export function AppShell() {
               return (
                 <Link
                   key={to}
+                  style={to === '/bookings' && !onNavigate ? { anchorName: '--bookings-link' } : undefined}
                   to={to}
                   onClick={onNavigate}
                   className={`group flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors ${
@@ -171,7 +213,7 @@ export function AppShell() {
           <span className="text-[15px] font-semibold tracking-tight text-foreground">Creators.app</span>
         </Link>
         <div className="flex items-center gap-2">
-          <DemoPanel />
+          {demoPanel}
           {counts.pending > 0 && (
             <Link to="/bookings" className="inline-flex items-center gap-1.5 rounded-full bg-background px-2.5 py-1 text-xs font-medium text-foreground ring-1 ring-border">
               <span className="max-[380px]:sr-only">Pending</span>
@@ -184,8 +226,9 @@ export function AppShell() {
         </div>
       </header>
 
-      <aside className="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-3 lg:flex">
+      <aside className="sticky top-0 z-20 hidden h-dvh w-62 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-3 lg:flex">
         {sidebarContent()}
+        {showBookingsNote && <BookingsNote sidebarDismiss={dismissBookingsNote} />}
       </aside>
 
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -195,7 +238,11 @@ export function AppShell() {
         </SheetContent>
       </Sheet>
 
-      <main className="flex min-w-0 flex-1 flex-col bg-background px-4 py-3 sm:px-6 xl:px-8 2xl:px-10"><Outlet /></main>
+      <main className="flex min-w-0 flex-1 flex-col bg-background px-4 py-3 sm:px-6 xl:px-8 2xl:px-10">
+        <BookingsNoteContext.Provider value={showBookingsNote ? dismissBookingsNote : null}>
+          <Outlet />
+        </BookingsNoteContext.Provider>
+      </main>
     </div>
   );
 }

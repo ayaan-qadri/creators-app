@@ -111,7 +111,7 @@ export function AuthScreen() {
           className={cropSrc
             ? 'rounded-2xl p-5 shadow-xl ring-0 sm:max-w-[25rem] sm:p-7'
             : isRecovery ? 'rounded-2xl p-5 shadow-md sm:max-w-md sm:px-9 sm:py-8'
-            : step === 'website' ? 'border-0 bg-transparent p-0 shadow-none sm:max-w-[min(64rem,calc(100%-2rem))]' : 'sm:max-w-105'}
+            : step === 'website' ? 'border-0 bg-transparent p-0 shadow-none sm:max-w-[min(64rem,calc(100%-2rem))]' : step === 'entry' ? 'sm:max-w-105 lg:overflow-visible' : 'sm:max-w-105'}
           showCloseButton={!isRecovery && step !== 'profile' && step !== 'website'}
         >
           {!cropSrc && <DialogTitle className="sr-only">Creators.app Authentication</DialogTitle>}
