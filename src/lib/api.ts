@@ -14,6 +14,7 @@ interface MockAvail {
 }
 interface MockDb {
   users: MockUser[]; bookings: Booking[]; availability: Record<string, MockAvail>; aiLeads: AiLead[];
+  sampleLeads?: Record<string, AiLead[]>;
   otps: { identifier: string; code: string; expiresAt: number; verified: boolean }[];
   resets: { email: string; token: string; expiresAt: number; used: boolean }[];
   emptySince?: Record<string, string>;
@@ -88,6 +89,24 @@ const loadDb = (): MockDb => {
 };
 const stripUser = ({ password: _, ...u }: MockUser): User => ({ ...u, fullName: `${u.firstName} ${u.lastName}`.trim() || u.username || 'Creator' });
 const ensureAvail = (db: MockDb, id: string) => (db.availability[id] ??= defaultAvail());
+
+function resetSampleData(db: MockDb, creatorId: string) {
+  const sample = seedDb();
+  const bookings = sample.bookings.map(b => ({
+    ...b, creatorId, id: creatorId === DEMO_ID ? b.id : `${creatorId}_${b.id}`,
+  }));
+  const sampleIds = new Set(bookings.map(b => b.id));
+  db.bookings = db.bookings.filter(b => b.creatorId !== creatorId || !sampleIds.has(b.id)).concat(bookings);
+
+  const availability = ensureAvail(db, creatorId);
+  const days = sample.availability[DEMO_ID].unavailableDays;
+  availability.unavailableDays = availability.unavailableDays
+    .filter(day => !days.some(sampleDay => sampleDay.id === day.id))
+    .concat(days);
+  if (creatorId === DEMO_ID) db.aiLeads = sample.aiLeads;
+  else (db.sampleLeads ??= {})[creatorId] = sample.aiLeads;
+  delete db.emptySince?.[creatorId];
+}
 const parseBody = (b: BodyInit | null | undefined) => (typeof b === 'string' ? JSON.parse(b) : {}) as Record<string, any>;
 const uniqueHandle = (db: MockDb, seed: string) => {
   const base = seed.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18) || 'creator';
@@ -122,7 +141,8 @@ function bookingsPayload(db: MockDb, creatorId: string): BookingsData {
   const completed = past.filter((b) => b.status === 'completed').reduce((s, b) => s + b.priceInr, 0);
   return {
     stats: { pendingCount: pending.length, upcomingCount: upcoming.length, expectedEarnings: expected, completedEarnings: completed, totalEarnings: expected + completed, responseSlaHours: pending.length ? 4 : 0 },
-    pending, upcoming, past, nextCall: upcoming.find((b) => new Date(b.scheduledEnd).getTime() > Date.now()) ?? null, aiLeads: creatorId === DEMO_ID && !db.emptySince?.[creatorId] ? db.aiLeads : [],
+    pending, upcoming, past, nextCall: upcoming.find((b) => new Date(b.scheduledEnd).getTime() > Date.now()) ?? null,
+    aiLeads: db.emptySince?.[creatorId] ? [] : creatorId === DEMO_ID ? db.aiLeads : db.sampleLeads?.[creatorId] ?? [],
   };
 }
 
@@ -222,6 +242,11 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (pathname === '/api/auth/me') return { user: stripUser(authed(db, token)) } as T;
 
   if (pathname === '/api/demo' && method === 'GET') return { emptyData: Boolean(db.emptySince?.[authed(db, token).id]) } as T;
+  if (pathname === '/api/demo/reset' && method === 'POST') {
+    resetSampleData(db, authed(db, token).id);
+    saveDb(db);
+    return { emptyData: false } as T;
+  }
   if (pathname === '/api/demo' && method === 'PUT') {
     const me = authed(db, token);
     db.emptySince ??= {};

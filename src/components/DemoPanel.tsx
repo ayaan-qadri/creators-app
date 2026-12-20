@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { BookingsData } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FlaskConical } from 'lucide-react';
+import { FlaskConical, RotateCcw } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api';
 import { useCallAlertStore } from '@/store/useCallAlertStore';
 import type { CallPreviewMode } from '@/screens/Bookings/bookings.utils';
@@ -50,13 +51,22 @@ export function DemoPanel() {
   };
   const { data } = useQuery({ queryKey: ['demo'], queryFn: () => apiFetch<{ emptyData: boolean }>('/api/demo') });
   const dataMut = useMutation({
-    mutationFn: (emptyData: boolean) => apiFetch<{ emptyData: boolean }>('/api/demo', { method: 'PUT', body: JSON.stringify({ emptyData }) }),
-    onSuccess: () => {
+    mutationFn: (mode: boolean | 'reset') => mode === 'reset'
+      ? apiFetch<{ emptyData: boolean }>('/api/demo/reset', { method: 'POST' })
+      : apiFetch<{ emptyData: boolean }>('/api/demo', { method: 'PUT', body: JSON.stringify({ emptyData: mode }) }),
+    onSuccess: async (result, mode) => {
       if (user) setPreview('normal', user.id);
-      return qc.invalidateQueries();
+      qc.setQueryData(['demo'], result);
+      await qc.invalidateQueries();
+      if (mode === 'reset') {
+        useCallAlertStore.setState({ quickReminder: false });
+        setOpen(false);
+        toast.success('Sample data reset');
+      }
     },
+    onError: (error) => toast.error(error.message),
   });
-  const emptyData = dataMut.isPending ? Boolean(dataMut.variables) : Boolean(data?.emptyData);
+  const emptyData = dataMut.isPending && typeof dataMut.variables === 'boolean' ? dataMut.variables : Boolean(data?.emptyData);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -68,7 +78,7 @@ export function DemoPanel() {
           <FlaskConical className="h-3.5 w-3.5" /><span className="max-sm:sr-only">Demo</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent side="bottom" align="end" collisionPadding={12} className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-3">
+      <PopoverContent side="bottom" align="end" collisionPadding={12} className="max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] space-y-3 overflow-y-auto p-3">
         <div>
           <div className="text-sm font-semibold">Demo controls</div>
           <p className="mt-0.5 text-[11.5px] text-muted-foreground">Preview how screens look in different situations.</p>
@@ -84,12 +94,23 @@ export function DemoPanel() {
         </div>
         <div className="space-y-1.5">
           <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Next call</div>
-          <Segmented options={CALL_OPTIONS} value={previewMode} onChange={showPreview} />
+          <Segmented options={CALL_OPTIONS} value={previewMode} disabled={dataMut.isPending} onChange={showPreview} />
           <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs">
             <input type="checkbox" checked={quickReminder} onChange={e => useCallAlertStore.setState({ quickReminder: e.target.checked })} />
             Use 5-second demo reminders
           </label>
           <p className="text-[11px] text-muted-foreground">Select a preview again to replay it. Scheduled restores real call times.</p>
+        </div>
+        <div className="border-t pt-2">
+          <button
+            type="button"
+            disabled={dataMut.isPending}
+            onClick={() => dataMut.mutate('reset')}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border py-2 text-xs font-medium hover:bg-muted disabled:opacity-60"
+          >
+            <RotateCcw className="size-3.5" />
+            {dataMut.isPending && dataMut.variables === 'reset' ? 'Resetting…' : 'Reset sample data'}
+          </button>
         </div>
       </PopoverContent>
     </Popover>

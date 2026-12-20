@@ -33,6 +33,22 @@
   --toast-icon-margin-end: 0;
 }
 
+.toaster .cn-toast.decline-toast[data-type="success"] {
+  --success-bg: #1a9e58;
+  padding-block: 8px;
+  gap: 12px;
+}
+
+.toaster .decline-toast[data-sonner-toast] [data-button] {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @media (max-width: 600px) {
   .toaster[data-sonner-toaster][data-x-position="center"] {
     width: auto;

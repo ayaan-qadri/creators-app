@@ -1,11 +1,28 @@
-import { useMemo } from 'react';
-import { Calendar, Clock, CreditCard, Check } from 'lucide-react';
+import { useMemo, type ReactNode } from 'react';
+import { CalendarDays, Clock, CreditCard, Check, Phone, Video, type LucideIcon } from 'lucide-react';
 import type { Booking } from '@/types';
 import { formatDateRange, formatInr, getHoursUntil, getInitials } from '@/lib/format';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+
+function DetailRow({ icon: Icon, label, value, children }: {
+  icon: LucideIcon; label: string; value: string; children?: ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5">
+      <span className="grid size-8 place-items-center rounded-lg bg-[#f5f6f8] text-zinc-700">
+        <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+      </span>
+      <div>
+        <div className="text-[11px] font-medium text-muted-foreground">{label}</div>
+        <div className="text-sm font-semibold text-foreground">{value}</div>
+      </div>
+      {children && <div className="col-start-2 mt-0.5 text-[11.5px] leading-snug text-muted-foreground">{children}</div>}
+    </div>
+  );
+}
 
 export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecline, onCancel, onJoin }: {
   booking: Booking; busy: boolean; onClose: () => void;
@@ -55,39 +72,25 @@ export function BookingDetailsDrawer({ booking, busy, onClose, onAccept, onDecli
 
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <div className="space-y-3">
-            <div className="flex items-start gap-3">
-              <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              <div>
-                <div className="text-[11px] font-medium text-muted-foreground">Call</div>
-                <div className="text-sm font-semibold text-foreground">{booking.callType === 'video' ? 'Video call' : 'Voice call'} &middot; {booking.durationMin} min</div>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              <div>
-                <div className="text-[11px] font-medium text-muted-foreground">When</div>
-                <div className="text-sm font-semibold text-foreground">{formatDateRange(booking.scheduledStart, booking.scheduledEnd)} IST</div>
-                {booking.conflictCount > 0 && (
-                  <p className="mt-0.5 text-[11.5px] text-amber-800">
-                    {booking.conflictCount} other request{booking.conflictCount > 1 ? 's' : ''} for this time. The first one you accept gets the slot
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              <div>
-                <div className="text-[11px] font-medium text-muted-foreground">Payment</div>
-                <div className="text-sm font-semibold text-foreground">{formatInr(booking.priceInr)} paid</div>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
-                  {booking.refunded
-                    ? `Refunded ${formatInr(booking.refundAmount)} to ${firstName}.`
-                    : booking.status === 'completed'
-                      ? 'Released to your wallet.'
-                      : `Held safely until you accept. Refunded to ${firstName} automatically if you decline.`}
+            <DetailRow
+              icon={booking.callType === 'video' ? Video : Phone}
+              label="Call"
+              value={`${booking.callType === 'video' ? 'Video' : 'Voice'} call · ${booking.durationMin} min`}
+            />
+            <DetailRow icon={CalendarDays} label="When" value={`${formatDateRange(booking.scheduledStart, booking.scheduledEnd)} IST`}>
+              {booking.conflictCount > 0 && (
+                <p className="text-amber-800">
+                  {booking.conflictCount} other request{booking.conflictCount > 1 ? 's' : ''} for this time. The first one you accept gets the slot
                 </p>
-              </div>
-            </div>
+              )}
+            </DetailRow>
+            <DetailRow icon={CreditCard} label="Payment" value={`${formatInr(booking.priceInr)} paid`}>
+              {booking.refunded
+                ? `Refunded ${formatInr(booking.refundAmount)} to ${firstName}.`
+                : booking.status === 'completed'
+                  ? 'Released to your wallet.'
+                  : `Held safely until you accept. Refunded to ${firstName} automatically if you decline.`}
+            </DetailRow>
           </div>
 
           {booking.repeatCount > 0 && booking.status !== 'pending' && (

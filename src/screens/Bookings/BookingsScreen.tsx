@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { ArrowUpRight, Briefcase, Calendar, CalendarCheck, ChevronRight, Clock, Copy, MoreHorizontal, Phone, Video, X } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Calendar, CalendarCheck, ChevronRight, Clock, Copy, History, Inbox, MoreHorizontal, Phone, Sparkles, Video, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatCountdown, formatDateRange, formatInr, formatTimeWindow, getDayBadge, getHoursUntil, getInitials } from '@/lib/format';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -10,7 +10,7 @@ import { useCallAlertStore, JOIN_WINDOW, MINUTE } from '@/store/useCallAlertStor
 import type { Booking, BookingsData } from '@/types';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -24,6 +24,10 @@ import { AiLeadsModal } from './components/AiLeadsModal';
 import { ConfirmCancelModal } from './components/CancelModals';
 
 type BookingsTab = 'requests' | 'upcoming' | 'past';
+
+// Stretch the details button across its row while keeping the other actions above it.
+const rowDetails = 'after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring';
+const rowActions = '[&_button]:relative [&_button]:z-20';
 
 function groupBySlot(bookings: Booking[]) {
   const map = new Map<string, Booking[]>();
@@ -83,7 +87,9 @@ export function BookingsScreen() {
       qc.setQueryData(['bookings'], r);
       setSelected(null);
       setDeclineTarget(null);
-      toast.success(`Request declined \u00b7 ${r.declined} is refunded ${formatInr(r.refundAmount)}`, {
+      const firstName = r.declined.trim().split(/\s+/)[0];
+      toast.success(`Request declined \u00b7 ${firstName} is refunded ${formatInr(r.refundAmount)}`, {
+        className: 'decline-toast',
         action: { label: 'Undo', onClick: () => restoreMut.mutate(vars.id) },
       });
     },
@@ -106,7 +112,6 @@ export function BookingsScreen() {
       <div>
         <div className="h-7 w-36 animate-pulse rounded-lg bg-muted" />
         <div className="mt-2 h-4 w-64 animate-pulse rounded bg-muted" />
-        <BookingSummary />
         <div className="dashboard-grid mt-3">
           <div className="h-64 animate-pulse rounded-xl bg-muted" />
           <div className="h-56 animate-pulse rounded-2xl bg-muted" />
@@ -127,15 +132,14 @@ export function BookingsScreen() {
     );
   }
 
-  if (!introDismissed && !data.pending.length && !data.upcoming.length && !data.past.length) {
+  const isEmpty = !data.pending.length && !data.upcoming.length && !data.past.length;
+  if (!introDismissed && isEmpty) {
     return (
       <div>
         <div className="mb-3">
           <h1 className="text-2xl font-bold tracking-tight">Bookings</h1>
           <p className="mt-0.5 text-[13px] text-muted-foreground">Get booked for 1:1 calls by fans and brands.</p>
         </div>
-
-        <BookingSummary data={data} />
 
         <div className="relative mt-3 overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground sm:p-5">
           <div className="pointer-events-none absolute -right-16 top-1/2 hidden h-72 w-72 -translate-y-1/2 rounded-full border border-white/10 md:block" />
@@ -222,12 +226,28 @@ export function BookingsScreen() {
   const joinBooking = (b: Booking) => joinMut.mutate(b.id === current?.id ? current : b);
   const minutes = current ? Math.ceil((Date.parse(current.scheduledStart) - now) / MINUTE) : Infinity;
 
+  const leadsButton = !current && data.aiLeads.length > 0 && (
+    <Button
+      variant="outline"
+      size="sm"
+      aria-haspopup="dialog"
+      aria-label={`${data.aiLeads.length} brand ${data.aiLeads.length === 1 ? 'lead' : 'leads'}`}
+      onClick={() => setAiOpen(true)}
+      className="group h-8 gap-1.5 rounded-full border-indigo-200/80 bg-indigo-50/70 px-3 text-xs font-semibold text-indigo-950 hover:border-indigo-300 hover:bg-indigo-100 hover:text-indigo-950"
+    >
+      <Sparkles className="size-3.5 text-indigo-600" />
+      Brand {data.aiLeads.length === 1 ? 'lead' : 'leads'}
+      <span className="min-w-4.5 rounded-full bg-indigo-600 px-1 text-[11px] leading-4.5 text-white tabular-nums">{data.aiLeads.length}</span>
+      <ChevronRight className="size-3.5 text-indigo-600 transition-transform group-hover:translate-x-0.5" />
+    </Button>
+  );
+
   const renderRequestRow = (b: Booking, showSlotTime: boolean) => {
     const hrs = getHoursUntil(b.expiresAt);
     const isUrgent = hrs > 0 && hrs <= 24;
     return (
-      <div key={b.id} className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/25 sm:flex-row sm:items-center sm:justify-between">
-        <button type="button" onClick={() => setSelected(b)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+      <div key={b.id} className="relative isolate flex flex-col gap-2 p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between">
+        <button type="button" onClick={() => setSelected(b)} className={`${rowDetails} flex min-w-0 flex-1 items-start gap-3 text-left`}>
           <Avatar className="mt-0.5 size-9 shrink-0">
             <AvatarFallback className="text-xs font-semibold">{getInitials(b.clientName)}</AvatarFallback>
           </Avatar>
@@ -260,7 +280,7 @@ export function BookingsScreen() {
           </div>
         </button>
 
-        <div className="flex shrink-0 items-center justify-end gap-2 pl-12 sm:pl-0">
+        <div className={`${rowActions} flex shrink-0 items-center justify-end gap-2 pl-12 sm:pl-0`}>
           <Button variant="outline" size="sm" disabled={acceptMut.isPending} onClick={() => setDeclineTarget(b)}>Decline</Button>
           <Button size="sm" disabled={acceptMut.isPending} onClick={() => acceptMut.mutate(b.id)}>
             {acceptMut.isPending && acceptMut.variables === b.id ? 'Saving...' : 'Accept'}
@@ -289,31 +309,37 @@ export function BookingsScreen() {
         </Button>
       </div>
 
-      <BookingSummary data={data} />
+      {!isEmpty && <BookingSummary data={data} />}
 
-      <div className="dashboard-grid mt-3">
+      <div className={current ? "dashboard-grid mt-3" : "mt-3"}>
         <div className="min-w-0">
           <Tabs value={activeTab} onValueChange={(v) => setTab(v as BookingsTab)}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border">
-              <TabsList variant="line" className="-mb-px">
-                <TabsTrigger value="requests" className="gap-1.5">
-                  Requests
-                  {data.pending.length > 0 && (
-                    <Badge className="h-4.5 min-w-4.5 justify-center rounded-full px-1.5 text-[10.5px]">{data.pending.length}</Badge>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="upcoming" className="gap-1.5">
-                  Upcoming
-                  <span className="text-xs text-muted-foreground">{data.upcoming.length}</span>
-                </TabsTrigger>
-                <TabsTrigger value="past" className="gap-1.5">
-                  Past
-                  <span className="text-xs text-muted-foreground">{data.past.length}</span>
-                </TabsTrigger>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <TabsList aria-label="Bookings" className="w-full gap-1 rounded-xl border bg-muted p-1 group-data-horizontal/tabs:h-14 min-[440px]:w-fit min-[440px]:group-data-horizontal/tabs:h-10">
+                {([
+                  { value: 'requests', label: 'Needs you', Icon: Inbox, count: data.pending.length },
+                  { value: 'upcoming', label: 'Upcoming', Icon: Calendar, count: data.upcoming.length },
+                  { value: 'past', label: 'Past', Icon: History, count: data.past.length },
+                ] as const).map(({ value, label, Icon, count }) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    className="h-full flex-wrap gap-x-1.5 gap-y-0 rounded-lg px-1 text-xs font-semibold hover:bg-background/70 data-active:bg-primary data-active:text-primary-foreground data-active:hover:bg-primary data-active:hover:text-primary-foreground min-[440px]:flex-none min-[440px]:flex-nowrap min-[440px]:px-2 min-[440px]:text-sm xl:px-3"
+                  >
+                    <Icon aria-hidden="true" />
+                    <span className="max-[440px]:order-last max-[440px]:w-full">{label}</span>
+                    <span className="min-w-4 rounded-full bg-foreground/10 px-1 text-[11px] leading-4 tabular-nums in-data-[state=active]:bg-white/20">{count}</span>
+                  </TabsTrigger>
+                ))}
               </TabsList>
               {activeTab === 'requests' && data.pending.length > 0 && (
-                <span className="hidden pb-2 text-[11.5px] text-muted-foreground sm:inline">Auto-expires after 48h</span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground sm:ml-auto sm:mr-1">
+                  <Clock className="size-3.5" />
+                  <span className="hidden sm:inline">Auto-expires after <strong className="font-semibold text-foreground">48h</strong></span>
+                  <span className="sm:hidden">48h expiry</span>
+                </span>
               )}
+              {(activeTab !== 'upcoming' || data.upcoming.length > 0) && leadsButton}
             </div>
 
             <TabsContent value="requests" className="mt-1 space-y-2">
@@ -336,8 +362,9 @@ export function BookingsScreen() {
                           <Calendar className="h-3.5 w-3.5 text-amber-700" />
                           {formatDateRange(group.scheduledStart, group.scheduledEnd)}
                         </span>
-                        <span className="font-medium text-amber-800">
-                          Pick 1 of {group.items.length}. Others refund automatically
+                        <span className="flex flex-wrap items-center gap-2 text-amber-900">
+                          <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold">Pick 1 of {group.items.length}</span>
+                          <span>The rest are refunded automatically</span>
                         </span>
                       </div>
                       <div className="divide-y">{group.items.map((b) => renderRequestRow(b, false))}</div>
@@ -353,8 +380,13 @@ export function BookingsScreen() {
 
             <TabsContent value="upcoming" className="mt-1">
               {!data.upcoming.length ? (
-                <div className="rounded-xl border border-dashed bg-muted/30 py-4 text-center text-xs text-muted-foreground">
-                  No upcoming calls scheduled.
+                <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed bg-muted/30 py-4 text-center">
+                  <div aria-hidden="true" className="relative mb-1 grid size-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-600">
+                    <Calendar className="size-7" strokeWidth={1.75} />
+                    <Clock className="absolute -right-0.5 -bottom-0.5 size-5 rounded-full bg-white ring-2 ring-white" />
+                  </div>
+                  <p className="text-sm font-semibold text-foreground">No upcoming calls scheduled.</p>
+                  {leadsButton}
                 </div>
               ) : (
                 <>
@@ -362,7 +394,7 @@ export function BookingsScreen() {
                     {data.upcoming.map((b, idx) => {
                       const badge = getDayBadge(b.scheduledStart);
                       return (
-                        <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+                        <div key={b.id} className="relative isolate flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-muted/50">
                           <div className="flex min-w-0 items-center gap-3.5">
                             <div className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border leading-none ${badge.isToday || idx === 0 ? 'border-primary bg-primary text-primary-foreground' : 'bg-muted/40'}`}>
                               <span className="text-[8.5px] font-semibold tracking-wider opacity-80">{badge.top}</span>
@@ -370,7 +402,14 @@ export function BookingsScreen() {
                             </div>
                             <Avatar size="sm"><AvatarFallback className="text-[11px] font-semibold">{getInitials(b.clientName)}</AvatarFallback></Avatar>
                             <div className="min-w-0">
-                              <div className="truncate text-[13.5px] font-semibold">{b.clientName}</div>
+                              <button
+                                type="button"
+                                onClick={() => setSelected(b)}
+                                aria-label={`View details for ${b.clientName}`}
+                                className={`${rowDetails} block max-w-full truncate text-left text-[13.5px] font-semibold`}
+                              >
+                                {b.clientName}
+                              </button>
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                                 <span>{formatTimeWindow(b.scheduledStart, b.scheduledEnd)}</span>&middot;
                                 <span className="inline-flex items-center gap-1">{b.callType === 'video' ? <Video className="h-3 w-3" /> : <Phone className="h-3 w-3" />}{b.durationMin}m</span>&middot;
@@ -378,7 +417,7 @@ export function BookingsScreen() {
                               </div>
                             </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className={`${rowActions} flex shrink-0 items-center gap-2`}>
                             {b.id === current?.id && minutes <= 0 ? (
                               <>
                                 <Badge className="gap-1.5 bg-red-50 text-[11px] font-semibold text-red-700 hover:bg-red-50">
@@ -400,7 +439,7 @@ export function BookingsScreen() {
                             ) : (
                               <>
                                 {b.id === next?.id && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex"><Clock className="h-3 w-3" />{formatCountdown(b.scheduledStart)}</span>}
-                                <Button variant="outline" size="sm" onClick={() => setSelected(b)}>Details</Button>
+                                <span aria-hidden="true" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Details</span>
                               </>
                             )}
                             <DropdownMenu>
@@ -417,8 +456,8 @@ export function BookingsScreen() {
                       );
                     })}
                   </Card>
-                  <div className="mt-3 flex justify-end">
-                    <Button variant="ghost" size="xs" onClick={() => setCancelAllOpen(true)} className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
+                  <div className="mt-2 flex justify-center">
+                    <Button size="sm" onClick={() => setCancelAllOpen(true)} className="bg-destructive text-xs font-semibold text-white hover:bg-destructive/90">
                       Cancel all upcoming calls
                     </Button>
                   </div>
@@ -434,12 +473,19 @@ export function BookingsScreen() {
               ) : (
                 <Card className="divide-y gap-0 py-0 shadow-none">
                   {data.past.map((b) => (
-                    <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+                    <div key={b.id} className="relative isolate flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-muted/50">
                       <div className="flex min-w-0 items-center gap-3">
                         <Avatar className="size-9 shrink-0"><AvatarFallback className="text-xs font-semibold">{getInitials(b.clientName)}</AvatarFallback></Avatar>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="truncate text-[13.5px] font-semibold">{b.clientName}</span>
+                            <button
+                              type="button"
+                              onClick={() => setSelected(b)}
+                              aria-label={`View details for ${b.clientName}`}
+                              className={`${rowDetails} truncate text-left text-[13.5px] font-semibold`}
+                            >
+                              {b.clientName}
+                            </button>
                             <Badge variant="secondary" className={b.status === 'completed' ? 'bg-emerald-50 text-emerald-700 capitalize' : 'capitalize'}>{b.status}</Badge>
                             {b.refunded && <Badge variant="secondary" className="bg-amber-50 text-amber-800">Refunded {formatInr(b.refundAmount)}</Badge>}
                           </div>
@@ -448,7 +494,7 @@ export function BookingsScreen() {
                       </div>
                       <div className="flex shrink-0 items-center gap-3">
                         <span className="text-sm font-semibold">{formatInr(b.priceInr)}</span>
-                        <Button variant="outline" size="sm" onClick={() => setSelected(b)}>Details</Button>
+                        <span aria-hidden="true" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Details</span>
                       </div>
                     </div>
                   ))}
@@ -458,26 +504,29 @@ export function BookingsScreen() {
           </Tabs>
         </div>
 
-        <div className="order-first space-y-3 lg:order-none lg:sticky lg:top-3 lg:self-start">
-          {current && <NextCallCard booking={current} now={now} busy={joinMut.isPending} onJoin={() => joinMut.mutate(current)} />}
-          {data.aiLeads.length > 0 && (
-            <Card onClick={() => setAiOpen(true)} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setAiOpen(true))} className="cursor-pointer gap-1.5 p-3 shadow-none transition-colors hover:border-foreground/25">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                  <Briefcase className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  {data.aiLeads.length} active brand {data.aiLeads.length === 1 ? 'lead' : 'leads'}
+        {current && (
+          <div className="order-first space-y-3 lg:order-none lg:sticky lg:top-3 lg:self-start">
+            <NextCallCard booking={current} now={now} busy={joinMut.isPending} onJoin={() => joinMut.mutate(current)} />
+            {data.aiLeads.length > 0 && (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setAiOpen(true)}
+                className="flex w-full items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 text-left text-xs text-card-foreground transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring sm:px-4"
+              >
+                <Sparkles className="size-4 shrink-0" strokeWidth={1.5} />
+                <span className="min-w-0 flex-1 text-balance break-words leading-snug">
+                  Your AI agent spoke with {data.aiLeads.length} {data.aiLeads.length === 1 ? 'brand' : 'brands'} —{' '}
+                  {data.aiLeads.slice(0, 2).map(lead => lead.brandName).join(data.aiLeads.length > 2 ? ', ' : ' and ')}
+                  {data.aiLeads.length > 2 && ` and ${data.aiLeads.length - 2} more`}
                 </span>
-                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {(() => {
-                  const names = data.aiLeads.map((l) => l.brandName);
-                  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
-                })()}
-              </p>
-            </Card>
-          )}
-        </div>
+                <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
+                  View all <ChevronRight className="size-3.5" strokeWidth={1.5} />
+                </span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {selected && <BookingDetailsDrawer booking={selected} busy={acceptMut.isPending} onClose={() => setSelected(null)} onAccept={(b) => acceptMut.mutate(b.id)} onDecline={(b) => { setSelected(null); setDeclineTarget(b); }} onCancel={(b) => setCancelTarget(b)} onJoin={(b) => { setSelected(null); joinBooking(b); }} />}
