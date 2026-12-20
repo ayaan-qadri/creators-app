@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Mail, Smartphone } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, DEMO_ACCOUNT, newDemoIdentifier } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -31,16 +31,22 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
       const otp = await apiFetch<{ devCode: string }>('/api/auth/otp/send', { method: 'POST', body: JSON.stringify({ identifier: lookup.normalized }) });
       return { kind: 'phone' as const, normalized: lookup.normalized, devCode: otp.devCode };
     },
-    onSuccess: (res) => res.kind === 'email' ? onEmailResult(res.normalized, res.exists) : (toast.info(`Verification code sent to ${res.normalized}`), onPhoneOtpSent(res.normalized, res.devCode)),
+    onSuccess: (res) => res.kind === 'email' ? onEmailResult(res.normalized, res.exists) : onPhoneOtpSent(res.normalized, res.devCode),
   });
 
   const oauthMut = useMutation({
     mutationFn: (provider: 'google' | 'apple') => apiFetch<{ token: string; user: User }>('/api/auth/oauth', { method: 'POST', body: JSON.stringify({ provider }) }),
-    onSuccess: (res, p) => { setSession(res.token, res.user); toast.info(`Signed in with ${p === 'google' ? 'Google' : 'Apple'}`); onOAuthDone(res.user); },
+    onSuccess: (res, p) => { setSession(res.token, res.user); toast.info(`Signed in with ${p === 'google' ? 'Google' : 'Apple'}`, { id: 'oauth-sign-in' }); onOAuthDone(res.user); },
   });
 
   const busy = continueMut.isPending || oauthMut.isPending;
   const fieldError = continueMut.error?.message || errors.value?.message;
+
+  const fillIdentifier = (identifier: string) => {
+    setValue('value', identifier, { shouldValidate: true });
+    continueMut.reset();
+    oauthMut.reset();
+  };
 
   return (
     <form noValidate onSubmit={handleSubmit((v) => continueMut.mutate(v.value.trim()))} className="space-y-3">
@@ -55,7 +61,7 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
       <div>
         <div className="mb-1.5 flex items-center justify-between">
           <Label htmlFor="auth-entry-input" className="text-xs">{mode === 'email' ? 'Email' : 'Mobile Number'}</Label>
-          <Button type="button" variant="link" size="xs" className="h-auto gap-1 px-0 text-xs text-muted-foreground" onClick={() => { onModeChange(mode === 'email' ? 'phone' : 'email'); setValue('value', ''); clearErrors(); continueMut.reset(); oauthMut.reset(); }}>
+          <Button type="button" disabled={busy} variant="link" size="xs" className="h-auto gap-1 px-0 text-xs text-muted-foreground" onClick={() => { onModeChange(mode === 'email' ? 'phone' : 'email'); setValue('value', ''); clearErrors(); continueMut.reset(); oauthMut.reset(); }}>
             {mode === 'email' ? <><Smartphone className="h-3 w-3" />Use Mobile Number</> : <><Mail className="h-3 w-3" />Use Email</>}
           </Button>
         </div>
@@ -65,13 +71,18 @@ export function AuthEntryForm({ mode, defaultValue, onModeChange, onEmailResult,
           autoFocus
           aria-invalid={Boolean(fieldError)}
           className={`h-10 ${fieldError ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : ''}`}
-          placeholder={mode === 'email' ? 'aanya@creators.app' : '+91 98765 43210'}
+          placeholder={mode === 'email' ? DEMO_ACCOUNT.email : '+91 00000 00000'}
           {...register('value', {
             required: mode === 'email' ? 'Please enter a valid email address.' : 'Enter your mobile number.',
             onChange: () => continueMut.isError && continueMut.reset(),
           })}
         />
         <InlineFieldError message={fieldError || oauthMut.error?.message} />
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-muted/60 p-1.5">
+          <span className="mr-auto px-1 text-[11px] font-medium text-muted-foreground max-[400px]:w-full">Demo autofill</span>
+          <Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => fillIdentifier(newDemoIdentifier(mode))} className="max-[400px]:flex-1">New account</Button>
+          <Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => fillIdentifier(DEMO_ACCOUNT[mode])} className="max-[400px]:flex-1">Existing account</Button>
+        </div>
       </div>
 
       <Button type="submit" disabled={busy || !value?.trim()} className="h-10 w-full font-semibold">

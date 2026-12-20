@@ -3,13 +3,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { Eye, EyeOff } from 'lucide-react';
+import { apiFetch, DEMO_ACCOUNT } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { IdentifierPill, InlineFieldError, isStrongPassword, loginSchema, passwordSchema } from '../auth.utils';
+import { IdentifierPill, PasswordFeedback, isStrongPassword, loginSchema, passwordSchema } from '../auth.utils';
 
 interface PasswordFormProps {
   mode: 'login' | 'register';
@@ -23,7 +23,7 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
   const isLogin = mode === 'login';
   const [show, setShow] = useState(false);
   const setSession = useAuthStore((s) => s.setSession);
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<{ password: string }>({
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<{ password: string }>({
     resolver: zodResolver(isLogin ? loginSchema : passwordSchema),
     mode: isLogin ? 'onSubmit' : 'onChange',
     defaultValues: { password: '' },
@@ -42,13 +42,31 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
     },
   });
 
+  const canAutofill = (email === DEMO_ACCOUNT.email || /^creator\d+@example\.test$/.test(email));
   const fieldError = mut.error?.message || errors.password?.message;
 
   return (
     <form onSubmit={handleSubmit((v) => mut.mutate(v.password))} className="space-y-3">
       <IdentifierPill value={email} onEdit={onEditEmail} />
       <div>
-        <h2 className="text-lg font-semibold">{isLogin ? 'Enter your password' : 'Create a password'}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <h2 className="text-lg font-semibold">{isLogin ? 'Enter your password' : 'Create a password'}</h2>
+          {canAutofill && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              className="text-xs text-muted-foreground"
+              disabled={mut.isPending}
+              onClick={() => {
+                mut.reset();
+                setValue('password', DEMO_ACCOUNT.password, { shouldValidate: true });
+              }}
+            >
+              Demo autofill
+            </Button>
+          )}
+        </div>
         <p className="mt-0.5 text-xs text-muted-foreground">{isLogin ? 'Welcome back! Enter your password to continue.' : "You're creating a new Creators.app account."}</p>
       </div>
       <div>
@@ -56,25 +74,22 @@ export function PasswordForm({ mode, email, onEditEmail, onForgot, onSuccess }: 
           <Input
             type={show ? 'text' : 'password'}
             autoFocus
+            aria-describedby="password-feedback"
             aria-invalid={Boolean(fieldError)}
             className={`h-10 pr-10 ${fieldError ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : ''}`}
-            placeholder={isLogin ? 'Enter your password' : 'Create a strong password'}
+            placeholder={isLogin ? 'Enter your password' : 'Create a password'}
             {...register('password', { onChange: () => mut.isError && mut.reset() })}
           />
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground">
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
-        <InlineFieldError message={fieldError} />
-        {isLogin ? (
-          <div className="mt-2 flex justify-end">
-            <Button type="button" variant="link" size="xs" onClick={onForgot} className="h-auto px-0 text-xs text-muted-foreground">Forgot password?</Button>
+        <PasswordFeedback error={fieldError} strong={strong} login={isLogin} />
+        {isLogin && (
+          <div className="text-right">
+            <Button type="button" variant="link" size="xs" onClick={onForgot} className="ml-auto h-auto px-0 text-xs text-muted-foreground">Forgot password?</Button>
           </div>
-        ) : !fieldError ? (
-          <p className={`mt-2 flex items-center gap-1.5 text-[11px] ${strong ? 'text-emerald-700' : 'text-muted-foreground'}`}>
-            <ShieldCheck className="h-3.5 w-3.5" /> 8+ characters with a letter, number & symbol
-          </p>
-        ) : null}
+        )}
       </div>
       <Button type="submit" disabled={mut.isPending || (isLogin ? !pwd : !strong)} className="h-10 w-full font-semibold">
         {mut.isPending ? (isLogin ? 'Logging in...' : 'Creating account...') : isLogin ? 'Log In' : 'Create Account'}

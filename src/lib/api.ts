@@ -3,6 +3,8 @@ import type { AiLead, AvailabilityData, Booking, BookingsData, DayAvailability, 
 
 const DB_KEY = 'creators_app_mock_db_v1';
 const DEMO_ID = 'creator_aanya_demo';
+const demoPhone = (n: number) => `+91${String(n).padStart(10, '0')}`;
+export const DEMO_ACCOUNT = { email: 'aanya@creators.app', phone: demoPhone(0), password: 'Password123!' };
 const RECOMMENDED = { breakMinutes: 15, noticeHours: 24, maxDaysAhead: 30 };
 const USERNAME_RE = /^[a-z0-9._-]{3,24}$/;
 
@@ -57,7 +59,7 @@ function seedDb(): MockDb {
 
   return {
     users: [{
-      id: DEMO_ID, email: 'aanya@creators.app', phone: '+919876543210', password: 'Password123!',
+      id: DEMO_ID, ...DEMO_ACCOUNT,
       firstName: 'Aanya', lastName: 'Kapoor', fullName: 'Aanya Kapoor', username: 'aanya', avatarUrl: null,
       bio: 'Product designer & wellness creator helping early founders build calm, high-converting digital products.',
       websiteTheme: 'minimal', websitePublished: true, profileCompleted: true, authProvider: 'email', createdAt: nowIso,
@@ -84,9 +86,29 @@ function seedDb(): MockDb {
 
 const saveDb = (db: MockDb) => localStorage.setItem(DB_KEY, JSON.stringify(db));
 const loadDb = (): MockDb => {
-  try { const raw = localStorage.getItem(DB_KEY); if (raw) return JSON.parse(raw) as MockDb; } catch { /* reseed */ }
+  const raw = localStorage.getItem(DB_KEY);
+  if (raw) {
+    let stored: MockDb | undefined;
+    try { stored = JSON.parse(raw) as MockDb; } catch { /* reseed */ }
+    if (stored) {
+      const demo = stored.users.find(user => user.id === DEMO_ID);
+      if (demo && demo.phone !== DEMO_ACCOUNT.phone) {
+        demo.phone = DEMO_ACCOUNT.phone;
+        saveDb(stored);
+      }
+      return stored;
+    }
+  }
   const db = seedDb(); saveDb(db); return db;
 };
+export function newDemoIdentifier(mode: 'email' | 'phone') {
+  const used = new Set(loadDb().users.map(user => user[mode]?.toLowerCase()));
+  for (let n = 1; ; n++) {
+    const value = mode === 'email' ? `creator${n}@example.test` : demoPhone(n);
+    if (!used.has(value)) return value;
+  }
+}
+
 const stripUser = ({ password: _, ...u }: MockUser): User => ({ ...u, fullName: `${u.firstName} ${u.lastName}`.trim() || u.username || 'Creator' });
 const ensureAvail = (db: MockDb, id: string) => (db.availability[id] ??= defaultAvail());
 
@@ -114,6 +136,10 @@ const uniqueHandle = (db: MockDb, seed: string) => {
   while (db.users.some((u) => u.username.toLowerCase() === c)) c = `${base}${i++}`;
   return c;
 };
+export const DEMO_AVATAR = '/demo-avatar.svg';
+export function demoProfile() {
+  return { firstName: 'Riya', lastName: 'Shah', username: uniqueHandle(loadDb(), 'riyashah') };
+}
 const authed = (db: MockDb, token: string | null) => {
   const u = token && db.users.find((x) => x.id === token.replace(/^mock_/, ''));
   if (!u) throw new Error('Authentication required.');
@@ -169,7 +195,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
       return { exists: db.users.some((u) => u.email?.toLowerCase() === email), normalized: email } as T;
     }
     const phone = raw.replace(/\s+/g, '');
-    if (!/^\+?\d{10,15}$/.test(phone)) throw new Error('Please enter a valid mobile number (e.g. +91 9876543210).');
+    if (!/^\+?\d{10,15}$/.test(phone)) throw new Error('Please enter a mobile number with 10 to 15 digits.');
     return { exists: db.users.some((u) => u.phone === phone), normalized: phone } as T;
   }
 
@@ -273,6 +299,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     for (const k of ['firstName', 'lastName', 'bio', 'websiteTheme', 'websiteAccent', 'websiteFont', 'websitePublished', 'profileCompleted'] as const) {
       if (body[k] !== undefined) (me as any)[k] = typeof body[k] === 'string' ? body[k].trim() : body[k];
     }
+    if (body.useDemoAvatar && !me.avatarUrl) me.avatarUrl = DEMO_AVATAR;
     me.fullName = `${me.firstName} ${me.lastName}`.trim() || me.username;
     saveDb(db);
     return { user: stripUser(me) } as T;

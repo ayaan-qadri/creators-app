@@ -1,3 +1,5 @@
+import { websiteFontFamily } from '@/lib/websiteFont';
+import { accentStyle } from '@/lib/websiteAccent';
 import { DemoPanel } from '@/components/DemoPanel';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -79,6 +81,7 @@ export function PublicWebsiteScreen() {
   }
 
   const { creator, availability: av } = data;
+  const accent = accentStyle(creator.websiteAccent);
   const theme = PUBLIC_THEME_MAP[creator.websiteTheme] || PUBLIC_THEME_MAP.minimal;
   const callOpts = [
     av.videoEnabled && { id: 'video' as const, Icon: Video, label: 'Video Call \u00b7 30 min', price: av.videoPrice30 },
@@ -87,7 +90,7 @@ export function PublicWebsiteScreen() {
   const activeOpt = callOpts.find((o) => o.id === callType) || callOpts[0];
 
   return (
-    <div className={`flex min-h-dvh flex-col items-center justify-center px-3 py-2 transition sm:py-3 ${theme.page}`}>
+    <div style={{ fontFamily: websiteFontFamily(creator.websiteFont) }} className={`flex min-h-dvh flex-col items-center justify-center px-3 py-2 transition sm:py-3 ${theme.page}`}>
       <div className="w-full max-w-2xl">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {currentUser ? (
@@ -96,7 +99,7 @@ export function PublicWebsiteScreen() {
             <Link to="/auth" className="text-xs font-semibold opacity-80 hover:opacity-100">Creators.app</Link>
           )}
           {currentUser?.profileCompleted && <DemoPanel />}
-          <Button variant="outline" size="sm" onClick={() => { navigator.clipboard?.writeText(window.location.href); toast.success('Public booking link copied!'); }} className="gap-1.5 border-current/20 bg-transparent text-xs opacity-80 hover:bg-current/5 hover:opacity-100">
+          <Button variant="transparentOutline" size="sm" onClick={() => { navigator.clipboard?.writeText(window.location.href); toast.success('Public booking link copied!'); }} className="gap-1.5 text-xs opacity-80 hover:opacity-100">
             <Copy className="h-3 w-3" />creators.app/{creator.username}
           </Button>
         </div>
@@ -127,7 +130,7 @@ export function PublicWebsiteScreen() {
               <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-500" />
               <h2 className="mt-2.5 text-base font-semibold">Request sent!</h2>
               <p className="mt-1 text-xs opacity-80">{submittedMsg}</p>
-              <Button onClick={() => setSubmittedMsg(null)} className={`mt-3 ${theme.accent}`}>Book another call</Button>
+              <Button onClick={() => setSubmittedMsg(null)} style={accent} className={`mt-3 ${theme.accent}`}>Book another call</Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit((v) => bookMutation.mutate(v))} className="mt-3 space-y-2 border-t border-current/10 pt-3 sm:space-y-2.5">
@@ -175,7 +178,7 @@ export function PublicWebsiteScreen() {
                 <Label htmlFor="pub-note" className="text-[11px] opacity-75">What would you like to discuss?</Label>
                 <Textarea id="pub-note" rows={2} {...register('note')} placeholder="Share context so the creator can prepare..." className={`min-h-14 border-current/20 bg-transparent py-2 text-sm ${theme.input}`} />
               </div>
-              <Button type="submit" disabled={bookMutation.isPending} className={`h-10 w-full gap-2 font-semibold ${theme.accent}`}>
+              <Button type="submit" disabled={bookMutation.isPending} style={accent} className={`h-10 w-full gap-2 font-semibold ${theme.accent}`}>
                 <Calendar className="h-4 w-4" />
                 {bookMutation.isPending ? 'Sending request...' : `Request ${activeOpt?.id === 'video' ? 'Video' : 'Voice'} Call \u00b7 ${formatInr(activeOpt?.price ?? 0)}`}
               </Button>

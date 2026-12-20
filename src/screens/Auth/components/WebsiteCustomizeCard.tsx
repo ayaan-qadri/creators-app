@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Check, Link2, Lock, ShoppingBag } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -9,9 +9,11 @@ import { useAuthStore } from '@/store/useAuthStore';
 import type { User, WebsiteAccent, WebsiteFont } from '@/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { WEBSITE_ACCENTS, WEBSITE_FONTS, websiteSchema } from '../auth.utils';
+import { accentStyle, isHexColor, WEBSITE_ACCENTS } from '@/lib/websiteAccent';
+import { WEBSITE_FONTS, websiteFontFamily } from '@/lib/websiteFont';
+import { websiteSchema } from '../auth.utils';
 
-export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => void; onPublished: (u: User) => void }) {
+export function WebsiteCustomizeCard({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
   const { user, setUser } = useAuthStore();
   const { handleSubmit, setValue, watch } = useForm<{ websiteAccent: WebsiteAccent; websiteFont: WebsiteFont }>({
     resolver: zodResolver(websiteSchema),
@@ -23,8 +25,9 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
 
   const accentId = watch('websiteAccent');
   const fontId = watch('websiteFont');
-  const accent = WEBSITE_ACCENTS.find((a) => a.id === accentId) || WEBSITE_ACCENTS[0];
-  const font = WEBSITE_FONTS.find((f) => f.id === fontId) || WEBSITE_FONTS[0];
+  const qc = useQueryClient();
+  const accent = accentStyle(accentId);
+  const custom = isHexColor(accentId);
 
   const mut = useMutation({
     mutationFn: (v: { websiteAccent: WebsiteAccent; websiteFont: WebsiteFont }) =>
@@ -34,8 +37,9 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
       }),
     onSuccess: (r) => {
       setUser(r.user);
+      qc.invalidateQueries({ queryKey: ['public-creator', r.user.username] });
       toast.success('Your creator website is live!');
-      onPublished(r.user);
+      onDone();
     },
   });
 
@@ -50,7 +54,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_290px]">
         {/* Browser-chrome creator page preview */}
-        <div className="overflow-hidden rounded-xl border border-border bg-white" style={{ fontFamily: font.stack }}>
+        <div className="overflow-hidden rounded-xl border border-border bg-white" style={{ fontFamily: websiteFontFamily(fontId) }}>
           <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-3 py-2">
             <div className="flex gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-zinc-300" />
@@ -76,9 +80,9 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
                 <p className="mt-1.5 line-clamp-2 text-[10px] leading-snug text-muted-foreground">
                   {user.bio || 'Creator, mentor & independent builder helping others grow.'}
                 </p>
-                <div className="mt-2.5 flex w-full gap-1.5">
-                  <span className={`flex-1 rounded-md px-2 py-1 text-center text-[10px] font-semibold ${accent.btn}`}>Send Enquiry</span>
-                  <span className="rounded-md border border-border px-2 py-1 text-[10px] font-medium text-foreground">Connect</span>
+                <div className="mt-2.5 grid w-full grid-cols-[1fr_auto] gap-1.5 text-[10px] leading-none">
+                  <span style={accent} className="inline-flex h-6 items-center justify-center rounded-md border border-black/10 px-2 font-semibold">Send Enquiry</span>
+                  <span className="inline-flex h-6 items-center justify-center rounded-md border border-border px-2 font-medium text-foreground">Connect</span>
                 </div>
               </div>
             </div>
@@ -112,14 +116,14 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
               <div className="col-span-2 rounded-lg bg-zinc-950 p-2.5 text-white">
                 <div className="text-[9px] font-semibold uppercase tracking-wide text-white/70">Live Q&amp;A</div>
                 <div className="mt-1 text-[10.5px] font-semibold leading-tight">Building a Slow Morning Routine</div>
-                <div className={`mt-2 inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold ${accent.btn}`}>Join session</div>
+                <div style={accent} className="mt-2 inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold">Join session</div>
               </div>
               <div className="col-span-2 text-[10px] font-semibold text-foreground">Subscriptions</div>
               {[['Community', '\u20b9199/mo'], ['Inner Circle', '\u20b9599/mo']].map(([name, price]) => (
                 <div key={name} className="rounded-lg border border-border p-2">
                   <div className="text-[10px] font-semibold">{name}</div>
                   <div className="text-[10px] font-bold">{price}</div>
-                  <div className={`mt-1.5 rounded px-2 py-0.5 text-center text-[9.5px] font-semibold ${accent.btn}`}>Subscribe</div>
+                  <div style={accent} className="mt-1.5 rounded px-2 py-0.5 text-center text-[9.5px] font-semibold">Subscribe</div>
                 </div>
               ))}
             </div>
@@ -134,23 +138,40 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
 
             <div className="mt-3.5">
               <div className="mb-2 text-[11px] font-medium text-muted-foreground">Color</div>
-              <div className="flex items-center gap-3">
+              <div className="grid grid-cols-5 items-center gap-1">
                 {WEBSITE_ACCENTS.map((a) => {
                   const active = accentId === a.id;
                   return (
                     <button
                       key={a.id}
+                      aria-pressed={active}
                       type="button"
                       onClick={() => setValue('websiteAccent', a.id)}
                       className="flex flex-col items-center gap-1"
                     >
-                      <span className={`flex h-7 w-7 items-center justify-center rounded-full ${a.dot} ${active ? 'ring-2 ring-foreground ring-offset-2' : ''}`}>
-                        {active && <Check className="h-3.5 w-3.5 text-white" />}
+                      <span style={accentStyle(a.id)} className={`flex h-7 w-7 items-center justify-center rounded-full ${active ? 'ring-2 ring-foreground ring-offset-2' : ''}`}>
+                        {active && <Check className="h-3.5 w-3.5" />}
                       </span>
                       <span className="text-[10px] text-muted-foreground">{a.label}</span>
                     </button>
                   );
                 })}
+                <label className="relative flex cursor-pointer flex-col items-center gap-1">
+                  <input
+                    type="color"
+                    aria-label="Custom color"
+                    className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    value={accent?.backgroundColor}
+                    onChange={e => setValue('websiteAccent', e.target.value as WebsiteAccent)}
+                  />
+                  <span
+                    style={custom ? accent : undefined}
+                    className={`grid size-7 place-items-center rounded-full border border-black/10 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 ${custom ? 'ring-2 ring-foreground ring-offset-2' : 'bg-[conic-gradient(#ef4444,#facc15,#22c55e,#38bdf8,#8b5cf6,#ef4444)]'}`}
+                  >
+                    {custom && <Check className="size-3.5" />}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">Custom</span>
+                </label>
               </div>
             </div>
 
@@ -162,6 +183,7 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
                   return (
                     <button
                       key={f.id}
+                      aria-pressed={active}
                       type="button"
                       onClick={() => setValue('websiteFont', f.id)}
                       style={{ fontFamily: f.stack }}
@@ -186,11 +208,12 @@ export function WebsiteCustomizeCard({ onBack, onPublished }: { onBack: () => vo
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="outline" onClick={onBack} className="h-10">Back</Button>
-        <Button type="submit" disabled={mut.isPending} className={`h-10 px-6 font-semibold ${accent.btn}`}>
+      <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:[&>button]:w-full">
+        <Button type="submit" disabled={mut.isPending} style={accent} className="h-10 border-black/10 px-4 font-semibold hover:brightness-95">
           {mut.isPending ? 'Publishing...' : 'Complete Building the Website'}
         </Button>
+        <Button type="button" variant="outline" disabled={mut.isPending} onClick={onDone} className="h-10">Skip to Dashboard</Button>
+        <Button type="button" variant="ghost" disabled={mut.isPending} onClick={onBack} className="h-10 sm:ml-auto">Back</Button>
       </div>
     </form>
   );

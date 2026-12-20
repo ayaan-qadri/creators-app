@@ -1,22 +1,9 @@
-import { AlertCircle } from 'lucide-react';
+import { isHexColor } from '@/lib/websiteAccent';
+import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { z } from 'zod';
-import type { User, WebsiteAccent, WebsiteFont } from '@/types';
+import type { User } from '@/types';
 
 export type AuthStep = 'entry' | 'login' | 'register' | 'forgot' | 'check-inbox' | 'reset-password' | 'otp' | 'profile' | 'website';
-
-export const WEBSITE_ACCENTS: { id: WebsiteAccent; label: string; dot: string; btn: string; soft: string }[] = [
-  { id: 'purple', label: 'Purple', dot: 'bg-[#6d28d9]', btn: 'bg-[#6d28d9] text-white hover:bg-[#5b21b6]', soft: 'bg-[#6d28d9]/10 text-[#5b21b6]' },
-  { id: 'charcoal', label: 'Charcoal', dot: 'bg-[#18181b]', btn: 'bg-[#18181b] text-white hover:bg-[#27272a]', soft: 'bg-zinc-900/10 text-zinc-900' },
-  { id: 'orange', label: 'Orange', dot: 'bg-[#ea580c]', btn: 'bg-[#ea580c] text-white hover:bg-[#c2410c]', soft: 'bg-[#ea580c]/10 text-[#c2410c]' },
-  { id: 'red', label: 'Red', dot: 'bg-[#dc2626]', btn: 'bg-[#dc2626] text-white hover:bg-[#b91c1c]', soft: 'bg-[#dc2626]/10 text-[#b91c1c]' },
-];
-
-export const WEBSITE_FONTS: { id: WebsiteFont; label: string; stack: string }[] = [
-  { id: 'geist', label: 'Geist', stack: "'Geist Variable', sans-serif" },
-  { id: 'figtree', label: 'Figtree', stack: "'Figtree', 'Geist Variable', sans-serif" },
-  { id: 'dmsans', label: 'DM Sans', stack: "'DM Sans', 'Geist Variable', sans-serif" },
-  { id: 'urbanist', label: 'Urbanist', stack: "'Urbanist', 'Geist Variable', sans-serif" },
-];
 
 export const WEBSITE_THEMES: { id: User['websiteTheme']; label: string; bg: string; text: string; chip: string }[] = [
   { id: 'minimal', label: 'Minimal Light', bg: 'bg-white', text: 'text-[#111111]', chip: 'bg-[#f4f4f5]' },
@@ -27,14 +14,24 @@ export const WEBSITE_THEMES: { id: User['websiteTheme']; label: string; bg: stri
 
 export const isStrongPassword = (p: string) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
 
+const passwordHint = 'Use 8+ characters with a letter, a number and a symbol.';
 export const passwordSchema = z.object({
-  password: z
-    .string()
-    .min(8, 'Password must be 8+ characters and include a letter, a number, and a symbol.')
-    .regex(/[A-Za-z]/, 'Password must be 8+ characters and include a letter, a number, and a symbol.')
-    .regex(/[0-9]/, 'Password must be 8+ characters and include a letter, a number, and a symbol.')
-    .regex(/[^A-Za-z0-9]/, 'Password must be 8+ characters and include a letter, a number, and a symbol.'),
+  password: z.string().refine(isStrongPassword, passwordHint),
 });
+
+export function PasswordFeedback({ error, strong, login = false }: {
+  error?: string; strong: boolean; login?: boolean;
+}) {
+  const Icon = error ? AlertCircle : ShieldCheck;
+  const color = error ? 'text-destructive' : strong ? 'text-emerald-700' : 'text-muted-foreground';
+  return (
+    <div id="password-feedback" aria-live="polite" className={`mt-1.5 grid min-h-4 grid-cols-[14px_1fr] gap-x-1.5 text-[11.5px] font-medium leading-4 ${color}`}>
+      {(!login || error) && <Icon aria-hidden="true" className="mt-px size-3.5" />}
+      <span className="col-start-2 row-start-1">{error || (!login && passwordHint)}</span>
+    </div>
+  );
+}
+
 export const loginSchema = z.object({ password: z.string().min(1, 'Please enter your password.') });
 export const profileSchema = z.object({
   firstName: z.string().trim().min(1, 'First name is required.').max(50),
@@ -42,7 +39,7 @@ export const profileSchema = z.object({
   username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,24}$/, 'Use 3-24 chars: letters, numbers, dots, hyphens, or underscores.'),
 });
 export const websiteSchema = z.object({
-  websiteAccent: z.enum(['purple', 'charcoal', 'orange', 'red']),
+  websiteAccent: z.union([z.enum(['purple', 'charcoal', 'orange', 'red']), z.custom<`#${string}`>(isHexColor)]),
   websiteFont: z.enum(['geist', 'figtree', 'dmsans', 'urbanist']),
 });
 

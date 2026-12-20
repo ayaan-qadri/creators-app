@@ -158,7 +158,7 @@ export function BookingsScreen() {
                 <Button onClick={() => navigate({ to: '/availability' })} className="h-10 gap-1.5 bg-background px-5 font-semibold text-foreground hover:bg-background/90">
                   Set up bookings <ArrowUpRight className="h-4 w-4" />
                 </Button>
-                <Button variant="outline" onClick={() => setIntroDismissed(true)} className="h-10 border-white/25 bg-transparent px-4 text-primary-foreground hover:bg-white/10">
+                <Button variant="transparentOutline" onClick={() => setIntroDismissed(true)} className="h-10 px-4">
                   Go to Bookings
                 </Button>
               </div>

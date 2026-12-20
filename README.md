@@ -47,7 +47,7 @@ npm run build    # Production build in dist/
 ## Demo Credentials
 - **Email**: `aanya@creators.app`
 - **Password**: `Password123!`
-- Or click **"Try Demo Dashboard →"** on `/auth`.
+- Or choose **Sign In → Existing account → Continue with Email**, then select **Demo autofill** to fill the password.
 
 ## Static Deployment (Vercel / Netlify)
 - **Root Directory**: `./` (default — no subdirectory needed)

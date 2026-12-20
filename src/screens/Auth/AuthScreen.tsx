@@ -1,10 +1,8 @@
 import { DemoPanel } from '@/components/DemoPanel';
 import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useIsMutating } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { toast } from 'sonner';
 import { ArrowLeft, Calendar, Phone, Video } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -18,22 +16,28 @@ import { ProfileCompletionForm } from './components/ProfileCompletionForm';
 import { WebsiteCustomizeCard } from './components/WebsiteCustomizeCard';
 
 export function AuthScreen() {
-  const { user, setSession } = useAuthStore();
+  const { user } = useAuthStore();
   const navigate = useNavigate();
   const onboarding = Boolean(user && !user.profileCompleted);
   const [open, setOpen] = useState(onboarding);
   const [step, setStep] = useState<AuthStep>(onboarding ? 'profile' : 'entry');
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const savingPhoto = useIsMutating({ mutationKey: ['upload-avatar'] }) > 0;
   const [mode, setMode] = useState<'email' | 'phone'>('email');
   const [identifier, setIdentifier] = useState('');
   const [devOtp, setDevOtp] = useState<string | null>(null);
   const [devReset, setDevReset] = useState<string | null>(null);
 
-  const demoMut = useMutation({
-    mutationFn: () => apiFetch<{ token: string; user: User }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: 'aanya@creators.app', password: 'Password123!' }) }),
-    onSuccess: (r) => { setSession(r.token, r.user); toast.success('Signed in to demo creator account (Aanya Kapoor)'); navigate({ to: '/bookings' }); },
-    onError: (e) => toast.error(e.message),
-  });
-
+  const backStep: Partial<Record<AuthStep, AuthStep>> = {
+    login: 'entry',
+    register: 'entry',
+    otp: 'entry',
+    forgot: 'login',
+    'check-inbox': 'forgot',
+    'reset-password': 'check-inbox',
+  };
+  const isRecovery = step === 'forgot' || step === 'check-inbox';
+  const previousStep = backStep[step];
   const afterAuth = (u: User) => (u.profileCompleted ? navigate({ to: '/bookings' }) : setStep('profile'));
   const openEntry = () => { setStep('entry'); setOpen(true); };
 
@@ -67,7 +71,6 @@ export function AuthScreen() {
         <p className="mx-auto mt-3 max-w-2xl text-base text-muted-foreground">Launch your link-in-bio booking page in seconds. Set your weekly hours, approve paid fan & brand calls, and let your AI agent negotiate inbound partnerships.</p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <Button size="lg" className="h-10 px-6 text-sm font-semibold" onClick={openEntry}>Claim your Creators.app page</Button>
-          <Button size="lg" variant="outline" className="h-10 px-5 text-sm font-semibold" disabled={demoMut.isPending} onClick={() => demoMut.mutate()}>{demoMut.isPending ? 'Signing in...' : 'Try Demo Dashboard \u2192'}</Button>
         </div>
         <div className="mx-auto mt-4 max-w-4xl overflow-hidden rounded-2xl border border-border bg-muted/30 text-left">
           <div className="grid divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
@@ -87,23 +90,38 @@ export function AuthScreen() {
         </div>
       </main>
 
-      <Dialog open={open} onOpenChange={(o) => (o || (!onboarding && step !== 'website')) && setOpen(o)}>
-        <DialogContent className={step === 'website' ? 'border-0 bg-transparent p-0 shadow-none sm:max-w-[min(64rem,calc(100%-2rem))]' : 'sm:max-w-105'} showCloseButton={step !== 'profile' && step !== 'website'}>
-          <DialogTitle className="sr-only">Creators.app Authentication</DialogTitle>
+      <Dialog open={open} onOpenChange={(o) => {
+        if (!o && cropSrc) {
+          if (!savingPhoto) setCropSrc(null);
+        } else if (o || (!onboarding && step !== 'website')) setOpen(o);
+      }}>
+        <DialogContent
+          overlayClassName={cropSrc ? 'bg-white/50 backdrop-blur-sm' : undefined}
+          className={cropSrc
+            ? 'rounded-2xl p-5 shadow-xl ring-0 sm:max-w-[25rem] sm:p-7'
+            : isRecovery ? 'rounded-2xl p-5 shadow-md sm:max-w-md sm:px-9 sm:py-8'
+            : step === 'website' ? 'border-0 bg-transparent p-0 shadow-none sm:max-w-[min(64rem,calc(100%-2rem))]' : 'sm:max-w-105'}
+          showCloseButton={!isRecovery && step !== 'profile' && step !== 'website'}
+        >
+          {!cropSrc && <DialogTitle className="sr-only">Creators.app Authentication</DialogTitle>}
           {step === 'website' ? (
-            <WebsiteCustomizeCard onBack={() => setStep('profile')} onPublished={() => navigate({ to: '/bookings' })} />
+            <WebsiteCustomizeCard onBack={() => setStep('profile')} onDone={() => navigate({ to: '/bookings' })} />
           ) : (
             <div>
-              {['login', 'register', 'forgot', 'otp'].includes(step) && (
-                <button type="button" onClick={() => setStep(step === 'forgot' ? 'login' : 'entry')} className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
-                  <ArrowLeft className="h-3.5 w-3.5" /> Back
+              {previousStep && (
+                <button type="button" onClick={() => setStep(previousStep)} aria-label="Back"
+                  className={isRecovery
+                    ? '-ml-2 -mt-2 mb-2 flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground'
+                    : 'mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground'}
+                >
+                  <ArrowLeft className="size-3.5" /> {!isRecovery && 'Back'}
                 </button>
               )}
               {step === 'entry' && <AuthEntryForm mode={mode} defaultValue={identifier} onModeChange={setMode} onEmailResult={(n, exists) => { setIdentifier(n); setStep(exists ? 'login' : 'register'); }} onPhoneOtpSent={(n, c) => { setIdentifier(n); setDevOtp(c); setStep('otp'); }} onOAuthDone={afterAuth} />}
               {(step === 'login' || step === 'register') && <PasswordForm mode={step} email={identifier} onEditEmail={() => setStep('entry')} onForgot={() => setStep('forgot')} onSuccess={afterAuth} />}
-              {(step === 'forgot' || step === 'check-inbox' || step === 'reset-password') && <ForgotPasswordForm step={step} email={identifier} devResetToken={devReset} onEditEmail={() => setStep('entry')} onResetLinkSent={(t) => { setDevReset(t); setStep('check-inbox'); }} onOpenResetForm={() => setStep('reset-password')} onBackToLogin={() => setStep('login')} />}
+              {(step === 'forgot' || step === 'check-inbox' || step === 'reset-password') && <ForgotPasswordForm step={step} email={identifier} devResetToken={devReset} onEditEmail={() => setStep('entry')} onResetLinkSent={(t) => { setDevReset(t); setStep('check-inbox'); }} onBackToLogin={() => setStep('login')} />}
               {step === 'otp' && <OtpVerifyForm identifier={identifier} initialDevOtp={devOtp} onEditIdentifier={() => setStep('entry')} onVerified={afterAuth} />}
-              {step === 'profile' && <ProfileCompletionForm onSaved={() => setStep('website')} />}
+              {step === 'profile' && <ProfileCompletionForm cropSrc={cropSrc} setCropSrc={setCropSrc} onSaved={() => setStep('website')} />}
             </div>
           )}
         </DialogContent>

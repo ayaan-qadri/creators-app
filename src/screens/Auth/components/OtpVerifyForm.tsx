@@ -28,7 +28,7 @@ export function OtpVerifyForm({ identifier, initialDevOtp, onEditIdentifier, onV
   });
   const resendMut = useMutation({
     mutationFn: () => apiFetch<{ devCode: string }>('/api/auth/otp/send', { method: 'POST', body: JSON.stringify({ identifier }) }),
-    onSuccess: (r) => { setDevOtp(r.devCode); setTimer(30); verifyMut.reset(); toast.info('New OTP sent!'); },
+    onSuccess: (r) => { setDevOtp(r.devCode); setTimer(30); verifyMut.reset(); toast.info('New demo code generated'); },
   });
 
   const hasError = Boolean(verifyMut.error?.message);
@@ -38,7 +38,7 @@ export function OtpVerifyForm({ identifier, initialDevOtp, onEditIdentifier, onV
       <IdentifierPill value={identifier} onEdit={onEditIdentifier} />
       <div>
         <h2 className="text-lg font-semibold">Enter verification code</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">We sent a 6-digit code to {identifier}.</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">Use the demo code below. No SMS is sent.</p>
       </div>
       {devOtp && (
         <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">

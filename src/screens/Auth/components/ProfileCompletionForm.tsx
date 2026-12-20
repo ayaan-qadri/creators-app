@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Camera, Check } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { AlertTriangle, Camera, Check, WandSparkles } from 'lucide-react';
+import { apiFetch, DEMO_AVATAR, demoProfile } from '@/lib/api';
 import { getInitials } from '@/lib/format';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { User } from '@/types';
@@ -26,14 +27,19 @@ function buildSuggestions(first: string, last: string, raw: string) {
   return Array.from(new Set(candidates)).filter((c) => c !== raw && c.length >= 3).slice(0, 3);
 }
 
-export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void }) {
+export function ProfileCompletionForm({ onSaved, cropSrc, setCropSrc }: {
+  onSaved: (u: User) => void;
+  cropSrc: string | null;
+  setCropSrc: (src: string | null) => void;
+}) {
   const { user, setUser } = useAuthStore();
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
   const [photoRequiredErr, setPhotoRequiredErr] = useState(false);
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+  const [useDemoAvatar, setUseDemoAvatar] = useState(false);
+  const avatarUrl = user?.avatarUrl || (useDemoAvatar ? DEMO_AVATAR : null);
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: { firstName: user?.firstName || '', lastName: user?.lastName || '', username: user?.username || '' },
   });
@@ -51,21 +57,39 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void 
     enabled: debounced.length >= 3,
   });
   const saveMut = useMutation({
-    mutationFn: (v: { firstName: string; lastName: string; username: string }) => apiFetch<{ user: User }>('/api/profile', { method: 'PUT', body: JSON.stringify({ ...v, profileCompleted: true }) }),
+    mutationFn: (v: { firstName: string; lastName: string; username: string }) => apiFetch<{ user: User }>('/api/profile', { method: 'PUT', body: JSON.stringify({ ...v, useDemoAvatar, profileCompleted: true }) }),
     onSuccess: (r) => { setUser(r.user); onSaved(r.user); },
   });
 
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const autofillProfile = () => {
+    const profile = demoProfile();
+    reset(profile);
+    setDebounced(profile.username);
+    setUseDemoAvatar(!user?.avatarUrl);
     setUploadErr(null);
     setPhotoRequiredErr(false);
-    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+    saveMut.reset();
+  };
+
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    toast.dismiss('oauth-sign-in');
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) {
       return setUploadErr('Please use a PNG, JPG, or WebP image.');
     }
     if (f.size > 5 * 1024 * 1024) {
       return setUploadErr('This file is too large. Please use a PNG or JPG under 5MB.');
     }
-    const fr = new FileReader(); fr.onload = () => setCropSrc(String(fr.result)); fr.readAsDataURL(f);
+    const fr = new FileReader();
+    fr.onload = () => {
+      setUploadErr(null);
+      setPhotoRequiredErr(false);
+      setCropSrc(String(fr.result));
+    };
+    fr.onerror = () => setUploadErr('Could not read this photo. Please try another file.');
+    fr.readAsDataURL(f);
   };
 
   const taken = Boolean(checkQ.data && !checkQ.data.available);
@@ -76,8 +100,10 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void 
   return (
     <>
       <form
+        hidden={Boolean(cropSrc)}
         onSubmit={handleSubmit((v) => {
-          if (!user?.avatarUrl) {
+          if (uploadErr) return;
+          if (!avatarUrl) {
             setPhotoRequiredErr(true);
             return;
           }
@@ -99,19 +125,34 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void 
             aria-label="Upload profile photo"
           >
             <Avatar className="size-20">
-              {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.fullName} />}
+              {avatarUrl && <AvatarImage src={avatarUrl} alt={`${first} ${last}`.trim()} />}
               <AvatarFallback className="text-xl font-semibold">{getInitials(`${first} ${last}`.trim() || raw || 'C')}</AvatarFallback>
             </Avatar>
-            <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground transition-colors group-hover:bg-primary/90">
+            {!avatarUrl && <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground transition-colors group-hover:bg-primary/90">
               <Camera className="h-3.5 w-3.5" />
-            </span>
+            </span>}
           </button>
+          {avatarUrl && (
+            <button type="button" onClick={() => fileRef.current?.click()} className="mt-1 py-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+              Replace Photo
+            </button>
+          )}
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} className="hidden" />
           {avatarErrorMsg && (
-            <p className="mt-2 flex items-center gap-1 text-[11px] font-medium text-destructive">
+            <p role="alert" className="mt-2 flex items-center gap-1 text-[11px] font-medium text-destructive">
               <AlertTriangle className="h-3 w-3 shrink-0" />
               <span>{avatarErrorMsg}</span>
             </p>
+          )}
+          {uploadErr && avatarUrl && (
+            <button type="button" className="mt-1 text-xs underline underline-offset-2" onClick={() => setUploadErr(null)}>
+              Keep current photo
+            </button>
+          )}
+          {!uploadErr && (
+            <Button type="button" variant="outline" size="xs" className="mt-2 gap-1.5" disabled={saveMut.isPending} onClick={autofillProfile}>
+              <WandSparkles /> Autofill demo profile
+            </Button>
           )}
         </div>
 
@@ -163,7 +204,7 @@ export function ProfileCompletionForm({ onSaved }: { onSaved: (u: User) => void 
           </div>
         </div>
 
-        <Button type="submit" disabled={saveMut.isPending || taken} className="h-10 w-full font-semibold">
+        <Button type="submit" disabled={saveMut.isPending || taken || Boolean(uploadErr)} className="h-10 w-full font-semibold">
           {saveMut.isPending ? 'Saving...' : 'Continue'}
         </Button>
       </form>
